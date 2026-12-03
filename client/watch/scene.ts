@@ -1,0 +1,364 @@
+import {
+  ACESFilmicToneMapping,
+  Box3,
+  DirectionalLight,
+  MathUtils,
+  PerspectiveCamera,
+  PMREMGenerator,
+  Scene,
+  SRGBColorSpace,
+  Vector3,
+  WebGLRenderer,
+} from "three";
+import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import type { CameraView, WatchConfig } from "../../shared/watch.js";
+import { handRotations } from "./clock.js";
+import { buildWatchModel } from "./geometry.js";
+import type { WatchModel } from "./types.js";
+
+const VIEW_DIRECTIONS: Record<CameraView, Vector3> = {
+  "three-quarter": new Vector3(0.55, 0.24, 1).normalize(),
+  front: new Vector3(0, 0, 1),
+  side: new Vector3(1, 0.02, 0).normalize(),
+  back: new Vector3(0, 0.04, -1).normalize(),
+};
+
+const TWEEN_MS = 620;
+const FIT_MARGIN = 1.08;
+
+export interface WatchScene {
+  update(config: WatchConfig): void;
+  setView(view: CameraView): void;
+  dispose(): void;
+}
+
+interface CameraTween {
+  start: number;
+  fromPosition: Vector3;
+  toPosition: Vector3;
+  fromTarget: Vector3;
+  toTarget: Vector3;
+}
+
+interface Framing {
+  center: Vector3;
+  position: Vector3;
+  distance: number;
+}
+
+function createRenderer(canvas: HTMLCanvasElement): WebGLRenderer {
+  try {
+    const renderer = new WebGLRenderer({
+      canvas,
+      alpha: true,
+      antialias: true,
+      powerPreference: "high-performance",
+    });
+    renderer.outputColorSpace = SRGBColorSpace;
+    renderer.toneMapping = ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1;
+    renderer.setClearColor(0x000000, 0);
+    return renderer;
+  } catch (cause) {
+    throw new Error(
+      "The 3D preview could not start because WebGL is unavailable. Enable hardware acceleration or open the studio in a current Chrome, Edge, or Firefox.",
+      { cause },
+    );
+  }
+}
+
+export function createWatchScene(
+  canvas: HTMLCanvasElement,
+  initial: WatchConfig,
+): WatchScene {
+  const renderer = createRenderer(canvas);
+  const scene = new Scene();
+  const camera = new PerspectiveCamera(30, 1, 0.1, 4000);
+
+  const pmrem = new PMREMGenerator(renderer);
+  const room = new RoomEnvironment();
+  const environment = pmrem.fromScene(room, 0.04);
+  scene.environment = environment.texture;
+  scene.environmentIntensity = 0.7;
+  room.dispose();
+  pmrem.dispose();
+
+  const keyLight = new DirectionalLight(0xfff1e0, 2.2);
+  keyLight.position.set(-55, 95, 120);
+  scene.add(keyLight);
+  const fillLight = new DirectionalLight(0xdfe8f2, 0.7);
+  fillLight.position.set(110, -15, 80);
+  scene.add(fillLight);
+  const rimLight = new DirectionalLight(0xffffff, 1.15);
+  rimLight.position.set(15, 55, -130);
+  scene.add(rimLight);
+
+  const controls = new OrbitControls(camera, canvas);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.enablePan = false;
+  controls.rotateSpeed = 0.7;
+  controls.zoomSpeed = 0.8;
+  controls.minPolarAngle = Math.PI * 0.08;
+  controls.maxPolarAngle = Math.PI * 0.92;
+
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  let model: WatchModel | null = null;
+  let modelBox = new Box3();
+  let configKey = "";
+  let secondsMode: WatchConfig["movement"]["seconds"] = initial.movement.seconds;
+  let currentView: CameraView = "three-quarter";
+  let autoFrame = true;
+  let tween: CameraTween | null = null;
+  let width = 0;
+  let height = 0;
+  let raf = 0;
+  let disposed = false;
+
+  if (!canvas.hasAttribute("aria-label")) {
+    canvas.setAttribute(
+      "aria-label",
+      "Interactive 3D watch preview. Drag to rotate and scroll to zoom.",
+    );
+  }
+
+  function measure(): boolean {
+    const nextWidth = Math.floor(canvas.clientWidth);
+    const nextHeight = Math.floor(canvas.clientHeight);
+    if (nextWidth <= 0 || nextHeight <= 0) return false;
+    if (nextWidth === width && nextHeight === height) return false;
+    width = nextWidth;
+    height = nextHeight;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(width, height, false);
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    return true;
+  }
+
+  function computeDistance(direction: Vector3): number {
+    const center = modelBox.getCenter(new Vector3());
+    const right = new Vector3().crossVectors(camera.up, direction).normalize();
+    const up = new Vector3().crossVectors(direction, right).normalize();
+    const min = modelBox.min;
+    const max = modelBox.max;
+    const corner = new Vector3();
+    let halfWidth = 0;
+    let halfHeight = 0;
+    let halfDepth = 0;
+    for (let x = 0; x < 2; x++) {
+      for (let y = 0; y < 2; y++) {
+        for (let z = 0; z < 2; z++) {
+          corner
+            .set(x === 0 ? min.x : max.x, y === 0 ? min.y : max.y, z === 0 ? min.z : max.z)
+            .sub(center);
+          halfWidth = Math.max(halfWidth, Math.abs(corner.dot(right)));
+          halfHeight = Math.max(halfHeight, Math.abs(corner.dot(up)));
+          halfDepth = Math.max(halfDepth, Math.abs(corner.dot(direction)));
+        }
+      }
+    }
+    const verticalFov = MathUtils.degToRad(camera.fov);
+    const horizontalFov =
+      2 * Math.atan(Math.tan(verticalFov / 2) * Math.max(camera.aspect, 0.0001));
+    const needed = Math.max(
+      halfHeight / Math.tan(verticalFov / 2),
+      halfWidth / Math.tan(horizontalFov / 2),
+    );
+    return (needed + halfDepth) * FIT_MARGIN;
+  }
+
+  function framingFor(view: CameraView): Framing {
+    const direction = VIEW_DIRECTIONS[view];
+    const center = modelBox.getCenter(new Vector3());
+    const distance = computeDistance(direction);
+    const position = center.clone().addScaledVector(direction, distance);
+    return { center, position, distance };
+  }
+
+  function applyBounds(distance: number): void {
+    controls.minDistance = distance * 0.35;
+    controls.maxDistance = distance * 2.4;
+  }
+
+  function frameView(view: CameraView, immediate: boolean): void {
+    currentView = view;
+    const framing = framingFor(view);
+    applyBounds(framing.distance);
+    if (immediate || reduceMotion) {
+      tween = null;
+      controls.enabled = true;
+      controls.target.copy(framing.center);
+      camera.position.copy(framing.position);
+      controls.update();
+      return;
+    }
+    tween = {
+      start: performance.now(),
+      fromPosition: camera.position.clone(),
+      toPosition: framing.position,
+      fromTarget: controls.target.clone(),
+      toTarget: framing.center,
+    };
+    controls.enabled = false;
+  }
+
+  function drawHands(): void {
+    if (!model) return;
+    const now = new Date();
+    const rotations = handRotations(now, secondsMode);
+    model.hourHand.rotation.z = rotations.hour;
+    model.minuteHand.rotation.z = rotations.minute;
+    model.secondHand.rotation.z = rotations.second;
+    model.updateCalendar(now);
+  }
+
+  function applyTween(now: number): void {
+    if (!tween) return;
+    const progress = Math.min(1, (now - tween.start) / TWEEN_MS);
+    const eased = progress < 0.5
+      ? 4 * progress * progress * progress
+      : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+    camera.position.lerpVectors(tween.fromPosition, tween.toPosition, eased);
+    controls.target.lerpVectors(tween.fromTarget, tween.toTarget, eased);
+    camera.lookAt(controls.target);
+    if (progress >= 1) {
+      tween = null;
+      controls.enabled = true;
+      controls.update();
+    }
+  }
+
+  function render(now: number): void {
+    if (width === 0 || height === 0) return;
+    if (tween) applyTween(now);
+    else controls.update();
+    drawHands();
+    renderer.render(scene, camera);
+  }
+
+  function tick(now: number): void {
+    raf = 0;
+    if (document.hidden || disposed) return;
+    if ((width === 0 || height === 0) && !measure()) {
+      raf = requestAnimationFrame(tick);
+      return;
+    }
+    render(now);
+    raf = requestAnimationFrame(tick);
+  }
+
+  function startLoop(): void {
+    if (disposed || raf !== 0 || document.hidden) return;
+    raf = requestAnimationFrame(tick);
+  }
+
+  function stopLoop(): void {
+    if (raf !== 0) {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    }
+  }
+
+  function onVisibility(): void {
+    if (document.hidden) {
+      stopLoop();
+      return;
+    }
+    render(performance.now());
+    startLoop();
+  }
+
+  function onInteractionStart(): void {
+    autoFrame = false;
+    if (tween) {
+      tween = null;
+      controls.enabled = true;
+    }
+  }
+
+  const observer = new ResizeObserver(() => {
+    if (!measure()) return;
+    if (autoFrame) {
+      frameView(currentView, true);
+    } else {
+      const offset = camera.position.clone().sub(controls.target);
+      const distance = computeDistance(offset.clone().normalize());
+      applyBounds(distance);
+      camera.position.copy(controls.target).add(
+        offset.setLength(Math.max(offset.length(), distance)),
+      );
+      controls.update();
+    }
+  });
+  observer.observe(canvas);
+  controls.addEventListener("start", onInteractionStart);
+  document.addEventListener("visibilitychange", onVisibility);
+
+  function rebuild(config: WatchConfig): void {
+    const next = buildWatchModel(config);
+    if (model) {
+      scene.remove(model.root);
+      model.dispose();
+    }
+    scene.add(next.root);
+    next.root.updateMatrixWorld(true);
+    model = next;
+    modelBox = new Box3().setFromObject(next.root);
+    configKey = JSON.stringify(config);
+    secondsMode = config.movement.seconds;
+  }
+
+  function update(config: WatchConfig): void {
+    if (disposed) return;
+    const key = JSON.stringify(config);
+    if (key === configKey) return;
+    try {
+      rebuild(config);
+    } catch (cause) {
+      throw new Error(
+        "The watch could not be rebuilt from those settings. The previous design is still shown.",
+        { cause },
+      );
+    }
+  }
+
+  function setView(view: CameraView): void {
+    if (disposed) return;
+    autoFrame = true;
+    frameView(view, reduceMotion);
+  }
+
+  function dispose(): void {
+    if (disposed) return;
+    disposed = true;
+    stopLoop();
+    observer.disconnect();
+    document.removeEventListener("visibilitychange", onVisibility);
+    controls.removeEventListener("start", onInteractionStart);
+    controls.dispose();
+    if (model) {
+      scene.remove(model.root);
+      model.dispose();
+      model = null;
+    }
+    scene.environment = null;
+    environment.dispose();
+    renderer.dispose();
+  }
+
+  try {
+    rebuild(initial);
+    measure();
+    frameView("three-quarter", true);
+    render(performance.now());
+    startLoop();
+  } catch (cause) {
+    dispose();
+    throw cause;
+  }
+
+  return { update, setView, dispose };
+}
