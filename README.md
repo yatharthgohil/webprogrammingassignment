@@ -1,45 +1,57 @@
-# The Watch Journal
+﻿# Yatharth's Watch Studio
 
-A watch journal with a session-based login and a placeholder watch customization portal.
+A desktop watch concept editor with an original procedural 3D watch. Choose a movement, case, bezel, dial, hands, crown, lugs, and strap. Adjust colors and dimensions, rotate the result, and keep named designs in a local SQLite database.
 
 ## Run locally
 
-Requires Node.js 18 or newer.
+Use Node.js 22.16 or newer.
 
 ```sh
-npm install
+npm ci
+npm run dev
+```
+
+Open http://127.0.0.1:5173. Vite serves the editor and forwards API requests to Express on port 3000.
+
+For the production build:
+
+```sh
+npm run build
 npm start
 ```
 
-Open http://localhost:3000 and choose **Watch Studio** in the navigation.
-Use the classroom demo account:
+Open http://127.0.0.1:3000. Express serves the compiled application. Static hosting alone cannot run the designs API.
 
-- Username: `watchfan`
-- Password: `customize-time`
+## Save designs
 
-## Session flow
+The first release is a local studio without an account gate. Save creates a named design. Reopening and saving edits updates that design. Saved designs can also be viewed and deleted. Authentication and account ownership are planned separately.
 
-- `GET /login` displays the login form; `POST /login` checks the demo credentials.
-- Successful login creates a fresh session and stores `username` on the server.
-- `/portal` (also available at `/profile`) requires a session, displays the username, and shows the watch customization WIP placeholder.
-- The **Log out** link opens `/logout`, destroys the session, clears the cookie, and redirects to `/login`.
-- Account responses are not cached, and expired or logged-out sessions cannot access the portal.
+Designs live in `data/studio.sqlite`, outside the public files and excluded from Git. Keep that directory when updating the code. There is no database service or credential setup. Node 22.16 may print its experimental SQLite warning.
 
-The browser receives only an HTTP-only session ID cookie. Sessions expire after one hour and are kept in memory for this classroom demo, so restarting the server logs everyone out. This requires the Node server; static hosting such as GitHub Pages cannot run these endpoints.
+The separate PostgreSQL assignment exercise and its data remain in the original checkout. They do not power the studio.
 
-You can override the demo credentials with `LOGIN_USERNAME` and `LOGIN_PASSWORD`, and set a stable `SESSION_SECRET`. All three are required when `NODE_ENV=production`. A deployed app also needs HTTPS and a persistent session store instead of the default memory store.
-
-## Verify
+## Check changes
 
 ```sh
+npm run typecheck
+npm run build
 npm test
 ```
 
-Checks cover login, username display, session replacement, protected routes, logout, and private-file access.
+The persistence smoke test uses a temporary database. Do not point checks at your saved designs.
 
-## Code
+## Code ownership
 
-- [Session and route code](https://github.com/yatharthgohil/webprogrammingassignment/blob/main/server.js)
-- [Session tests](https://github.com/yatharthgohil/webprogrammingassignment/blob/main/test/session.test.js)
+- `shared/watch.ts` defines the watch catalog, configuration schema, dimensions, and defaults.
+- `shared/design.ts` defines saved designs and the persistence interface.
+- `client/watch/` owns generated geometry, rendering, cameras, and hand animation.
+- Other `client/` files own the editor, navigation, and API client.
+- `server/` owns HTTP routes and SQLite persistence.
 
-See `DATABASE-README.md` for the separate PostgreSQL classroom exercise.
+The renderer receives a validated watch configuration. It owns Three.js resources and releases them when the viewport closes. Controls, saved JSON, and geometry use the same configuration shape.
+
+See `docs/architecture.md` for implementation boundaries and `docs/studio-brief.md` for scope. The `.audit/watch-studio.tsv` file records major build decisions.
+
+## Scope
+
+This is a design concept tool. It does not calculate prices, simulate movement internals, guarantee manufacturing compatibility, or place orders. Custom logos, engraving, chronographs, and account sign-in are future work.

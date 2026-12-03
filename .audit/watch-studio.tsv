@@ -3,3 +3,5 @@
 2026-12-02T22:57:56.4435183-05:00	architecture	Choose React TypeScript direct Three Express and SQLite	Independent MiMo review favored the Sol shape and simpler persistence	docs/architecture.md	VERIFIED
 2026-12-02T23:21:07.6368390-05:00	foundation	Integrate and push shared schemas and renderer boundary	Freeze data shape before parallel implementation	a251c16	Parent npm ci typecheck and build passed
 2026-12-02T23:21:07.6906238-05:00	layout	Choose left steps and right inspector over bottom material tray	Compared rendered 1440x900 alternatives and preserved watch height	docs/prototypes/editor-layouts.html	VERIFIED .audit/layout-a.png .audit/layout-b.png
+2026-12-02T23:25:03.9828652-05:00	geometry	Integrate original configurable case dial and strap geometry	One typed model serves all choices without external assets	de84b39	Parent typecheck and build passed; browser appearance pending
+2026-12-02T23:40:22.8077880-05:00	persistence	Integrate real SQLite design CRUD and private static serving	Named watches must survive reload and restart	d29e13d	Parent build and two HTTP tests passed
