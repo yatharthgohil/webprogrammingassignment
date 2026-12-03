@@ -1,0 +1,14 @@
+{
+  "passed": [
+    "Landing opens a real WebGL editor",
+    "Every case and strap family, dimensions, dial, hands and crown update",
+    "Orbit, zoom and all four camera views operate",
+    "Failed save retains draft; retry, direct reload and update preserve one design",
+    "Fullscreen and desktop resize fit",
+    "Pending save navigation can be canceled or explicitly left without stale redirection",
+    "A real canvas texture failure keeps the editor and previous preview, then recovers",
+    "Library reload, reopen and confirmed delete work with no runtime or HTTP errors"
+  ],
+  "errors": [],
+  "badResponses": []
+}

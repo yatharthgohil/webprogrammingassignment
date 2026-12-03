@@ -21,7 +21,9 @@ export function WatchViewport({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const handleRef = useRef<WatchHandle | null>(null);
   const initialConfig = useRef(config);
-  const [error, setError] = useState<string | null>(null);
+  const [failure, setFailure] = useState<
+    { kind: "startup" | "update"; message: string } | null
+  >(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -30,12 +32,13 @@ export function WatchViewport({
     }
     try {
       handleRef.current = mountWatch(canvas, initialConfig.current);
-      setError(null);
+      setFailure(null);
     } catch {
       handleRef.current = null;
-      setError(
-        "3D preview is unavailable. This browser or graphics setting may be blocking WebGL.",
-      );
+      setFailure({
+        kind: "startup",
+        message: "3D preview is unavailable. This browser or graphics setting may be blocking WebGL.",
+      });
     }
     return () => {
       handleRef.current?.dispose();
@@ -44,28 +47,41 @@ export function WatchViewport({
   }, []);
 
   useEffect(() => {
-    handleRef.current?.update(config);
+    try {
+      handleRef.current?.update(config);
+      setFailure(current => current?.kind === "update" ? null : current);
+    } catch (error: unknown) {
+      setFailure({
+        kind: "update",
+        message: error instanceof Error ? error.message : "The preview could not update. The previous view is still shown.",
+      });
+    }
   }, [config]);
 
   useEffect(() => {
     handleRef.current?.setView(view);
   }, [view]);
 
-  if (error !== null) {
+  if (failure?.kind === "startup") {
     return (
       <div className="viewport-error" role="alert">
-        {error}
+        {failure.message}
       </div>
     );
   }
 
   return (
-    <canvas
-      ref={canvasRef}
-      className={className}
-      style={style}
-      role="img"
-      aria-label={ariaLabel}
-    />
+    <>
+      <canvas
+        ref={canvasRef}
+        className={className}
+        style={style}
+        role="img"
+        aria-label={ariaLabel}
+      />
+      {failure?.kind === "update" ? (
+        <div className="viewport-notice" role="alert">{failure.message}</div>
+      ) : null}
+    </>
   );
 }

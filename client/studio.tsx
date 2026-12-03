@@ -17,11 +17,13 @@ export function Studio({
   route,
   onNavigate,
   onDirtyChange,
+  onSavingChange,
   onRouteChange,
 }: {
   route: Extract<Route, { kind: "studio" }>;
   onNavigate: (route: Route) => void;
   onDirtyChange: (dirty: boolean) => void;
+  onSavingChange: (saving: boolean) => void;
   onRouteChange: (route: Route) => void;
 }) {
   const [draft, dispatch] = useReducer(draftReducer, undefined, createDraft);
@@ -43,6 +45,10 @@ export function Studio({
   }, []);
 
   const dirty = isDirty(draft);
+  useEffect(() => {
+    onSavingChange(draft.saveState === "saving");
+    return () => onSavingChange(false);
+  }, [draft.saveState, onSavingChange]);
   useEffect(() => {
     onDirtyChange(dirty);
   }, [dirty, onDirtyChange]);

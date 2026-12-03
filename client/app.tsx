@@ -7,14 +7,19 @@ import { Studio } from "./studio";
 export function App() {
   const [route, setRoute] = useState<Route>(currentRoute);
   const dirtyRef = useRef(false);
+  const savingRef = useRef(false);
   const routeRef = useRef(route);
   routeRef.current = route;
 
   const setClean = useCallback(() => {
     dirtyRef.current = false;
+    savingRef.current = false;
   }, []);
 
   const confirmLeaveStudio = useCallback((): boolean => {
+    if (savingRef.current) {
+      return window.confirm("Your watch is still saving. Leave the studio? The save may still finish.");
+    }
     if (!dirtyRef.current) {
       return true;
     }
@@ -42,13 +47,17 @@ export function App() {
     dirtyRef.current = next;
   }, []);
 
+  const handleSavingChange = useCallback((next: boolean) => {
+    savingRef.current = next;
+  }, []);
+
   const handleRouteChange = useCallback((next: Route) => {
     setRoute(next);
   }, []);
 
   useEffect(() => {
     const onBeforeUnload = (event: BeforeUnloadEvent) => {
-      if (dirtyRef.current) {
+      if (dirtyRef.current || savingRef.current) {
         event.preventDefault();
         event.returnValue = "";
       }
@@ -66,7 +75,7 @@ export function App() {
       const leavingStudio =
         previous.kind === "studio" &&
         !(next.kind === "studio" && next.id === previous.id);
-      if (leavingStudio && dirtyRef.current && !confirmLeaveStudio()) {
+      if (leavingStudio && (dirtyRef.current || savingRef.current) && !confirmLeaveStudio()) {
         window.history.forward();
         return;
       }
@@ -87,6 +96,7 @@ export function App() {
         route={route}
         onNavigate={navigate}
         onDirtyChange={handleDirtyChange}
+        onSavingChange={handleSavingChange}
         onRouteChange={handleRouteChange}
       />
     );

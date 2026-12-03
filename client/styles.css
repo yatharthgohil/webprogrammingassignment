@@ -537,6 +537,19 @@ a {
   pointer-events: none;
 }
 
+.viewport-notice {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 100px;
+  z-index: 3;
+  padding: 12px 16px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
 .canvas-head {
   position: absolute;
   left: 28px;
