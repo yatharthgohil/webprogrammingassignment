@@ -1,3 +1,8 @@
 node_modules/
+dist/
+data/
+*.sqlite*
+.audit/*
+!.audit/watch-studio.tsv
 .postgres-data/
 .postgres-log

@@ -1,17 +1,35 @@
 {
-  "name": "watch-store-database-demo",
-  "version": "1.0.0",
+  "name": "watch-studio",
+  "version": "0.1.0",
   "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.16"
+  },
   "scripts": {
-    "start": "node server.js",
-    "test": "node --test",
-    "db:demo": "node database-demo.js",
-    "screenshot:table": "powershell -NoProfile -ExecutionPolicy Bypass -File screenshot.ps1 -View table",
-    "screenshot:node": "powershell -NoProfile -ExecutionPolicy Bypass -File screenshot.ps1 -View node"
+    "dev": "concurrently -k \"vite\" \"tsx watch server/main.ts\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "build": "vite build && tsc -p tsconfig.server.json",
+    "start": "node dist/server/server/main.js",
+    "test": "tsx --test test/*.test.ts"
   },
   "dependencies": {
     "express": "^5.3.0",
-    "express-session": "^1.19.0",
-    "pg": "^8.16.3"
+    "lucide-react": "^1.86.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "concurrently": "^10.1.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.1"
   }
 }
