@@ -1,3 +1,5 @@
 ﻿ts	phase	decision	why	evidence	result
 2026-12-02T22:50:51.4620831-05:00	frame	Replace journal with 3D watch editor and local database CRUD	Editor is the user priority and authentication is deferred	docs/studio-brief.md	open
 2026-12-02T22:57:56.4435183-05:00	architecture	Choose React TypeScript direct Three Express and SQLite	Independent MiMo review favored the Sol shape and simpler persistence	docs/architecture.md	VERIFIED
+2026-12-02T23:21:07.6368390-05:00	foundation	Integrate and push shared schemas and renderer boundary	Freeze data shape before parallel implementation	a251c16	Parent npm ci typecheck and build passed
+2026-12-02T23:21:07.6906238-05:00	layout	Choose left steps and right inspector over bottom material tray	Compared rendered 1440x900 alternatives and preserved watch height	docs/prototypes/editor-layouts.html	VERIFIED .audit/layout-a.png .audit/layout-b.png
