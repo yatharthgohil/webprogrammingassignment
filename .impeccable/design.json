@@ -1,0 +1,341 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-03T06:48:08.830013+00:00",
+  "title": "Design System: Yatharth's Watch Studio",
+  "extensions": {
+    "colorMeta": {
+      "ink": {
+        "role": "primary",
+        "displayName": "Charcoal Ink",
+        "tonalRamp": [
+          "oklch(15% 0.0 0)",
+          "oklch(27% 0.0 0)",
+          "oklch(39% 0.0 0)",
+          "oklch(51% 0 0)",
+          "oklch(63% 0 0)",
+          "oklch(75% 0.0 0)",
+          "oklch(87% 0.0 0)",
+          "oklch(95% 0.0 0)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted Gray",
+        "tonalRamp": [
+          "oklch(15% 0.0 0)",
+          "oklch(27% 0.0 0)",
+          "oklch(39% 0.0 0)",
+          "oklch(51% 0 0)",
+          "oklch(63% 0 0)",
+          "oklch(75% 0.0 0)",
+          "oklch(87% 0.0 0)",
+          "oklch(95% 0.0 0)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Divider Gray",
+        "tonalRamp": [
+          "oklch(15% 0.0 0)",
+          "oklch(27% 0.0 0)",
+          "oklch(39% 0.0 0)",
+          "oklch(51% 0 0)",
+          "oklch(63% 0 0)",
+          "oklch(75% 0.0 0)",
+          "oklch(87% 0.0 0)",
+          "oklch(95% 0.0 0)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Cool Gray Surface",
+        "tonalRamp": [
+          "oklch(15% 0.0 0)",
+          "oklch(27% 0.0 0)",
+          "oklch(39% 0.0 0)",
+          "oklch(51% 0 0)",
+          "oklch(63% 0 0)",
+          "oklch(75% 0.0 0)",
+          "oklch(87% 0.0 0)",
+          "oklch(95% 0.0 0)"
+        ]
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "White Panel",
+        "tonalRamp": [
+          "oklch(15% 0.0 0)",
+          "oklch(27% 0.0 0)",
+          "oklch(39% 0.0 0)",
+          "oklch(51% 0 0)",
+          "oklch(63% 0 0)",
+          "oklch(75% 0.0 0)",
+          "oklch(87% 0.0 0)",
+          "oklch(95% 0.0 0)"
+        ]
+      },
+      "focus": {
+        "role": "primary",
+        "displayName": "Focus Blue",
+        "tonalRamp": [
+          "oklch(15% 0.048 255)",
+          "oklch(27% 0.084 255)",
+          "oklch(39% 0.108 255)",
+          "oklch(51% 0.12 255)",
+          "oklch(63% 0.12 255)",
+          "oklch(75% 0.108 255)",
+          "oklch(87% 0.072 255)",
+          "oklch(95% 0.024 255)"
+        ]
+      },
+      "control-border": {
+        "role": "neutral",
+        "displayName": "Control Border",
+        "tonalRamp": [
+          "oklch(15% 0.0 0)",
+          "oklch(27% 0.0 0)",
+          "oklch(39% 0.0 0)",
+          "oklch(51% 0 0)",
+          "oklch(63% 0 0)",
+          "oklch(75% 0.0 0)",
+          "oklch(87% 0.0 0)",
+          "oklch(95% 0.0 0)"
+        ]
+      },
+      "selected-surface": {
+        "role": "neutral",
+        "displayName": "Selected Surface",
+        "tonalRamp": [
+          "oklch(15% 0.0 0)",
+          "oklch(27% 0.0 0)",
+          "oklch(39% 0.0 0)",
+          "oklch(51% 0 0)",
+          "oklch(63% 0 0)",
+          "oklch(75% 0.0 0)",
+          "oklch(87% 0.0 0)",
+          "oklch(95% 0.0 0)"
+        ]
+      },
+      "primary-hover": {
+        "role": "neutral",
+        "displayName": "Primary Hover",
+        "tonalRamp": [
+          "oklch(15% 0.0 0)",
+          "oklch(27% 0.0 0)",
+          "oklch(39% 0.0 0)",
+          "oklch(51% 0 0)",
+          "oklch(63% 0 0)",
+          "oklch(75% 0.0 0)",
+          "oklch(87% 0.0 0)",
+          "oklch(95% 0.0 0)"
+        ]
+      },
+      "quiet-hover": {
+        "role": "neutral",
+        "displayName": "Quiet Hover",
+        "tonalRamp": [
+          "oklch(15% 0.0 0)",
+          "oklch(27% 0.0 0)",
+          "oklch(39% 0.0 0)",
+          "oklch(51% 0 0)",
+          "oklch(63% 0 0)",
+          "oklch(75% 0.0 0)",
+          "oklch(87% 0.0 0)",
+          "oklch(95% 0.0 0)"
+        ]
+      },
+      "danger": {
+        "role": "semantic",
+        "displayName": "Danger",
+        "tonalRamp": [
+          "oklch(15% 0.04 28)",
+          "oklch(27% 0.07 28)",
+          "oklch(39% 0.09 28)",
+          "oklch(51% 0.1 28)",
+          "oklch(63% 0.1 28)",
+          "oklch(75% 0.09 28)",
+          "oklch(87% 0.06 28)",
+          "oklch(95% 0.02 28)"
+        ]
+      },
+      "danger-surface": {
+        "role": "semantic",
+        "displayName": "Danger Surface",
+        "tonalRamp": [
+          "oklch(15% 0.04 28)",
+          "oklch(27% 0.07 28)",
+          "oklch(39% 0.09 28)",
+          "oklch(51% 0.1 28)",
+          "oklch(63% 0.1 28)",
+          "oklch(75% 0.09 28)",
+          "oklch(87% 0.06 28)",
+          "oklch(95% 0.02 28)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Landing headline; self-hosted Geist variable."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Saved collection heading."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Inspector heading."
+      }
+    },
+    "shadows": [
+      {
+        "name": "camera-dock",
+        "value": "0 4px 20px #0000000a",
+        "purpose": "Float the camera controls."
+      },
+      {
+        "name": "framing-selected",
+        "value": "0 2px 5px #0000000b",
+        "purpose": "Lift the active framing segment."
+      },
+      {
+        "name": "dialog",
+        "value": "0 18px 60px #00000020",
+        "purpose": "Separate a modal from its backdrop."
+      }
+    ],
+    "motion": [
+      {
+        "name": "selection",
+        "value": "160ms",
+        "purpose": "Control selection feedback."
+      },
+      {
+        "name": "inspector-entry",
+        "value": "240ms",
+        "purpose": "Enter a new assembly inspector."
+      },
+      {
+        "name": "camera",
+        "value": "620ms",
+        "purpose": "Smoothly move between camera targets; disabled for reduced motion."
+      },
+      {
+        "name": "step-underline",
+        "value": "300ms",
+        "purpose": "Current active-step underline transition."
+      },
+      {
+        "name": "ease",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "CSS transform and inspector easing."
+      },
+      {
+        "name": "camera-easing",
+        "value": "easeInOutCubic",
+        "purpose": "Camera position and target interpolate with cubic ease in/out."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "mobile",
+        "value": "760px"
+      },
+      {
+        "name": "compact-header",
+        "value": "1050px"
+      },
+      {
+        "name": "compact-desktop",
+        "value": "1280px"
+      },
+      {
+        "name": "wide-desktop",
+        "value": "1700px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary action.",
+      "html": "<button class=\"ds-button-primary\">Save design</button>",
+      "css": ".ds-button-primary{font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;transition:background-color 160ms ease,color 160ms ease,border-color 160ms ease,box-shadow 160ms ease,transform 160ms cubic-bezier(.16,1,.3,1);border:0;min-height:44px;padding:11px 22px;border-radius:24px;font-size:14px;font-weight:550;background:var(--ink,#1d1d1f);color:#fff;cursor:pointer}.ds-button-primary:hover{background:#363639}.ds-button-primary:active{transform:scale(.98)}.ds-button-primary:focus-visible{outline:3px solid var(--focus,#0071e3);outline-offset:4px;} @media(prefers-reduced-motion:reduce){[class^=\"ds-\"]{transition:none!important}}"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "Secondary action.",
+      "html": "<button class=\"ds-button-quiet\">Save design</button>",
+      "css": ".ds-button-quiet{font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;transition:background-color 160ms ease,color 160ms ease,border-color 160ms ease,box-shadow 160ms ease,transform 160ms cubic-bezier(.16,1,.3,1);border:0;min-height:44px;padding:11px 22px;border-radius:24px;font-size:14px;font-weight:550;background:var(--surface,#f5f5f7);color:var(--ink,#1d1d1f);cursor:pointer}.ds-button-quiet:hover{background:#eaeaec}.ds-button-quiet:active{transform:scale(.98)}.ds-button-quiet:focus-visible{outline:3px solid var(--focus,#0071e3);outline-offset:4px;} @media(prefers-reduced-motion:reduce){[class^=\"ds-\"]{transition:none!important}}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "text-input",
+      "description": "Named design or review field.",
+      "html": "<label class=\"ds-field-label\" for=\"ds-name\">Design name</label><input id=\"ds-name\" class=\"ds-field\" value=\"My watch\">",
+      "css": ".ds-field-label{font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;display:block;font-size:13px;font-weight:600;margin-bottom:10px}.ds-field{font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;font-size:14px;color:var(--ink,#1d1d1f);background:#fff;border:1px solid #d2d2d7;border-radius:9px;padding:12px 14px}.ds-field:focus-visible{outline:3px solid var(--focus,#0071e3);outline-offset:4px;} @media(prefers-reduced-motion:reduce){[class^=\"ds-\"]{transition:none!important}}"
+    },
+    {
+      "name": "Choice Chip",
+      "kind": "chip",
+      "refersTo": "choice-chip",
+      "description": "Short inline option; selected state is explicit.",
+      "html": "<button class=\"ds-chip\" aria-pressed=\"true\">Polished</button>",
+      "css": ".ds-chip{font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;transition:background-color 160ms ease,color 160ms ease,border-color 160ms ease,box-shadow 160ms ease,transform 160ms cubic-bezier(.16,1,.3,1);font-size:13px;padding:10px 14px;min-height:40px;border:1px solid #d2d2d7;border-radius:9px;background:#fff;color:var(--ink,#1d1d1f);cursor:pointer}.ds-chip:hover{border-color:#929297}.ds-chip[aria-pressed=\"true\"]{border-color:var(--ink,#1d1d1f);box-shadow:inset 0 0 0 1px var(--ink,#1d1d1f);background:#fafafa}.ds-chip:focus-visible{outline:3px solid var(--focus,#0071e3);outline-offset:4px;} @media(prefers-reduced-motion:reduce){[class^=\"ds-\"]{transition:none!important}}"
+    },
+    {
+      "name": "Choice Card",
+      "kind": "card",
+      "refersTo": "choice-card",
+      "description": "Descriptive selectable option.",
+      "html": "<button class=\"ds-choice\" aria-pressed=\"true\"><span>Automatic</span><small>Powered by movement.</small></button>",
+      "css": ".ds-choice{font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;transition:background-color 160ms ease,color 160ms ease,border-color 160ms ease,box-shadow 160ms ease,transform 160ms cubic-bezier(.16,1,.3,1);position:relative;display:flex;flex-direction:column;gap:6px;padding:18px 42px 18px 18px;border:1px solid #d2d2d7;border-radius:12px;background:#fff;color:var(--ink,#1d1d1f);text-align:left;font-size:14px;font-weight:600;cursor:pointer}.ds-choice small{font-size:12px;line-height:1.5;font-weight:400;color:var(--muted,#6e6e73)}.ds-choice:hover{border-color:#929297}.ds-choice[aria-pressed=\"true\"]{border-color:var(--ink,#1d1d1f);box-shadow:inset 0 0 0 1px var(--ink,#1d1d1f);background:#fafafa}.ds-choice[aria-pressed=\"true\"]:after{content:\"\";position:absolute;right:18px;top:22px;width:9px;height:9px;border-radius:50%;background:var(--ink,#1d1d1f)}.ds-choice:focus-visible{outline:3px solid var(--focus,#0071e3);outline-offset:4px;} @media(prefers-reduced-motion:reduce){[class^=\"ds-\"]{transition:none!important}}"
+    },
+    {
+      "name": "Assembly Navigation",
+      "kind": "nav",
+      "description": "Revisitable horizontal steps with a numbered active state.",
+      "html": "<nav class=\"ds-steps\" aria-label=\"Assembly steps\"><button class=\"ds-step\" aria-current=\"step\"><span>1</span>Movement</button><button class=\"ds-step\"><span>2</span>Case</button></nav>",
+      "css": ".ds-steps{display:flex;gap:28px;border-bottom:1px solid var(--line,#e5e5e8)}.ds-step{font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;transition:background-color 160ms ease,color 160ms ease,border-color 160ms ease,box-shadow 160ms ease,transform 160ms cubic-bezier(.16,1,.3,1);position:relative;display:flex;align-items:center;gap:10px;padding:24px 8px;border:0;background:#fff;color:var(--muted,#6e6e73);font-size:14px;font-weight:500;cursor:pointer}.ds-step span{display:grid;place-items:center;width:23px;height:23px;border-radius:50%;background:#ededf0;font-size:10px;font-weight:600}.ds-step:hover,.ds-step[aria-current]{color:var(--ink,#1d1d1f)}.ds-step[aria-current]{box-shadow:inset 0 -2px var(--ink,#1d1d1f)}.ds-step[aria-current] span{background:var(--ink,#1d1d1f);color:#fff}.ds-step:focus-visible{outline:3px solid var(--focus,#0071e3);outline-offset:4px;} @media(prefers-reduced-motion:reduce){[class^=\"ds-\"]{transition:none!important}}"
+    },
+    {
+      "name": "Camera Dock",
+      "kind": "custom",
+      "description": "Floating camera controls remain accessible over the watch stage.",
+      "html": "<div class=\"ds-camera\" role=\"group\" aria-label=\"Camera views\"><button aria-pressed=\"true\">3/4</button><button aria-pressed=\"false\">Front</button><button aria-pressed=\"false\">Side</button><button aria-pressed=\"false\">Back</button></div>",
+      "css": ".ds-camera{display:inline-flex;gap:4px;padding:6px;background:#fff;border-radius:26px;box-shadow:0 4px 20px #0000000a}.ds-camera button{font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;transition:background-color 160ms ease,color 160ms ease,border-color 160ms ease,box-shadow 160ms ease,transform 160ms cubic-bezier(.16,1,.3,1);border:0;min-width:46px;height:34px;padding:7px 13px;border-radius:18px;font-size:12px;background:#fff;color:#65656a;cursor:pointer}.ds-camera button:hover{background:var(--surface,#f5f5f7)}.ds-camera button[aria-pressed=\"true\"]{background:var(--ink,#1d1d1f);color:#fff}.ds-camera button:focus-visible{outline:3px solid var(--focus,#0071e3);outline-offset:4px;} @media(prefers-reduced-motion:reduce){[class^=\"ds-\"]{transition:none!important}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Strong, bold, clean Apple-like tool UI",
+    "overview": "Strong, bold, clean Apple-like tool UI, with the clarity of Notion and Cursor. White and cool gray keep the workspace quiet; charcoal carries hierarchy and action. The watch supplies the expressive color.\n\nThe system pairs Geist headings with native system sans body typography, generous stage space, clear selection outlines, and restrained motion. Green accents, cream surfaces, decorative cards, and eyebrow labels are excluded by the confirmed brief.",
+    "keyCharacteristics": [
+      "Neutral tool surfaces and bold hierarchy.",
+      "Large, directly manipulable watch presentation.",
+      "Rounded controls with explicit selection and keyboard focus.",
+      "Smooth transitions that respect reduced motion."
+    ],
+    "rules": [
+      {
+        "name": "The Watch Color Rule",
+        "body": "Keep interface color neutral so material choices remain the visual focus.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do keep the watch visually dominant and the UI palette neutral.",
+      "Do use explicit selected outlines, semantic state, and visible keyboard focus.",
+      "Do preserve Detail and Full watch framing, camera controls, and reduced-motion behavior."
+    ],
+    "donts": [
+      "Don't introduce green accents or cream surfaces as a brand identity.",
+      "Don't introduce decorative cards, eyebrow labels, or watch manufacturer branding.",
+      "Don't use motion that competes with inspecting or editing the watch."
+    ]
+  }
+}

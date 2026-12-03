@@ -18,7 +18,7 @@ import { buildWatchModel } from "./geometry.js";
 import type { WatchModel } from "./types.js";
 
 const VIEW_DIRECTIONS: Record<CameraView, Vector3> = {
-  "three-quarter": new Vector3(0.55, 0.24, 1).normalize(),
+  "three-quarter": new Vector3(0.38, 0.46, 1).normalize(),
   front: new Vector3(0, 0, 1),
   side: new Vector3(1, 0.02, 0).normalize(),
   back: new Vector3(0, 0.04, -1).normalize(),
@@ -30,6 +30,7 @@ const FIT_MARGIN = 1.08;
 export interface WatchScene {
   update(config: WatchConfig): void;
   setView(view: CameraView): void;
+  setFraming(framing: "detail" | "full"): void;
   dispose(): void;
 }
 
@@ -84,7 +85,7 @@ export function createWatchScene(
   room.dispose();
   pmrem.dispose();
 
-  const keyLight = new DirectionalLight(0xfff1e0, 2.2);
+  const keyLight = new DirectionalLight(0xffffff, 2.2);
   keyLight.position.set(-55, 95, 120);
   scene.add(keyLight);
   const fillLight = new DirectionalLight(0xdfe8f2, 0.7);
@@ -110,6 +111,7 @@ export function createWatchScene(
   let configKey = "";
   let secondsMode: WatchConfig["movement"]["seconds"] = initial.movement.seconds;
   let currentView: CameraView = "three-quarter";
+  let framing: "detail" | "full" = "detail";
   let autoFrame = true;
   let tween: CameraTween | null = null;
   let width = 0;
@@ -142,8 +144,14 @@ export function createWatchScene(
     const center = modelBox.getCenter(new Vector3());
     const right = new Vector3().crossVectors(camera.up, direction).normalize();
     const up = new Vector3().crossVectors(direction, right).normalize();
-    const min = modelBox.min;
-    const max = modelBox.max;
+    const framedBox = modelBox.clone();
+    if (framing === "detail") {
+      const half = framedBox.getSize(new Vector3()).multiplyScalar(0.5);
+      half.y *= 0.63;
+      framedBox.set(center.clone().sub(half), center.clone().add(half));
+    }
+    const min = framedBox.min;
+    const max = framedBox.max;
     const corner = new Vector3();
     let halfWidth = 0;
     let halfHeight = 0;
@@ -304,6 +312,7 @@ export function createWatchScene(
       model.dispose();
     }
     scene.add(next.root);
+    next.root.rotation.z = -0.28;
     next.root.updateMatrixWorld(true);
     model = next;
     modelBox = new Box3().setFromObject(next.root);
@@ -329,6 +338,13 @@ export function createWatchScene(
     if (disposed) return;
     autoFrame = true;
     frameView(view, reduceMotion);
+  }
+
+  function setFraming(next: "detail" | "full"): void {
+    if (disposed || framing === next) return;
+    framing = next;
+    autoFrame = true;
+    frameView(currentView, reduceMotion);
   }
 
   function dispose(): void {
@@ -360,5 +376,5 @@ export function createWatchScene(
     throw cause;
   }
 
-  return { update, setView, dispose };
+  return { update, setView, setFraming, dispose };
 }

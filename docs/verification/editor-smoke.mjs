@@ -88,6 +88,15 @@ try {
   await inspector.getByRole('button', { name: 'Strap color #cbc9c2', exact: true }).click();
   record('Every case and strap family, dimensions, dial, hands and crown update');
   const cameras = page.getByRole('group', { name: 'Camera views' });
+  await cameras.getByRole('button', { name: 'Front', exact: true }).click();
+  await cameras.getByRole('button', { name: '3/4', exact: true }).click();
+  const detailImage = createHash('sha256').update(await canvas.screenshot()).digest('hex');
+  const framing = page.getByRole('group', { name: 'Watch framing' });
+  await framing.getByRole('button', { name: 'Full watch', exact: true }).click();
+  assert.notEqual(createHash('sha256').update(await canvas.screenshot()).digest('hex'), detailImage);
+  await framing.getByRole('button', { name: 'Detail', exact: true }).click();
+  assert.equal(createHash('sha256').update(await canvas.screenshot()).digest('hex'), detailImage);
+  record('Detail and full-watch framing differ and return to the same view');
   for (const name of ['Front', 'Side', 'Back', '3/4']) {
     await cameras.getByRole('button', { name, exact: true }).click();
     await canvas.screenshot({ path: '.audit/view-' + name.replace('/', '-') + '.png' });

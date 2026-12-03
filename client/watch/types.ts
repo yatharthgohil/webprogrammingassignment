@@ -13,5 +13,6 @@ export interface WatchModel {
 export interface WatchHandle {
   update(config: WatchConfig): void;
   setView(view: CameraView): void;
+  setFraming(framing: "detail" | "full"): void;
   dispose(): void;
 }

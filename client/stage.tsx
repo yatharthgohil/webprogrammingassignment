@@ -31,6 +31,7 @@ export function Stage({
   onToggleFullscreen: (next: boolean) => void;
 }) {
   const [view, setView] = useState<CameraView>("three-quarter");
+  const [framing, setFraming] = useState<"detail" | "full">("detail");
   const closeRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
@@ -56,7 +57,6 @@ export function Stage({
       aria-label="Watch stage"
     >
       <div className="canvas-head">
-        <div className="eyebrow">{fullscreen ? "Finished watch" : "Your watch, in progress"}</div>
         <h1>{title}</h1>
         <p>{subtitle}</p>
       </div>
@@ -65,9 +65,19 @@ export function Stage({
         {viewTags[view]}
       </div>
 
+      <div className="framing" role="group" aria-label="Watch framing">
+        <button type="button" aria-pressed={framing === "detail"} onClick={() => setFraming("detail")}>
+          Detail
+        </button>
+        <button type="button" aria-pressed={framing === "full"} onClick={() => setFraming("full")}>
+          Full watch
+        </button>
+      </div>
+
       <WatchViewport
         config={config}
         view={view}
+        framing={framing}
         className="stage__canvas"
         ariaLabel={`${title}. ${subtitle}`}
       />

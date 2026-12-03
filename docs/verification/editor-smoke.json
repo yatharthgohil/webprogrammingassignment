@@ -2,6 +2,7 @@
   "passed": [
     "Landing opens a real WebGL editor",
     "Every case and strap family, dimensions, dial, hands and crown update",
+    "Detail and full-watch framing differ and return to the same view",
     "Orbit, zoom and all four camera views operate",
     "Failed save retains draft; retry, direct reload and update preserve one design",
     "Fullscreen and desktop resize fit",

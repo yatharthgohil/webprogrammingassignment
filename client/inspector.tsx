@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { ArrowRight } from "lucide-react";
 import {
   bezels,
   calendars,
@@ -118,8 +119,9 @@ export function Inspector({
           {stepMeta.index} / 0{steps.length}
         </small>
       </div>
+      <p className="inspector-intro">{stepIntroductions[step]}</p>
 
-      <div className="main-controls">
+      <div className="main-controls" key={step}>
         <StepControls step={step} config={config} onChange={onChange} />
       </div>
 
@@ -155,12 +157,21 @@ export function Inspector({
       ) : (
         <button type="button" className="next" onClick={onNext}>
           Next: {next.label}
-          <span aria-hidden="true">→</span>
+          <ArrowRight size={16} aria-hidden="true" />
         </button>
       )}
     </aside>
   );
 }
+
+const stepIntroductions: Record<StudioStep, string> = {
+  movement: "Start with what makes it tick.",
+  case: "Give your watch its shape.",
+  dial: "Make a face that feels like you.",
+  crown: "The small details make it yours.",
+  strap: "Find the right finishing touch.",
+  review: "Every detail, just as you chose it.",
+};
 
 function StepControls({
   step,

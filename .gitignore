@@ -6,3 +6,7 @@ data/
 !.audit/watch-studio.tsv
 .postgres-data/
 .postgres-log
+.impeccable/review/
+.impeccable/questions/
+.impeccable/mocks/
+.impeccable/config.local.json

@@ -1,3 +1,4 @@
+﻿import { ArrowRight } from "lucide-react";
 import { defaultWatch } from "../shared/watch.js";
 import type { Route } from "./router";
 import { WatchViewport } from "./viewport";
@@ -7,42 +8,35 @@ export function Landing({ onNavigate }: { onNavigate: (route: Route) => void }) 
 
   return (
     <main className="landing">
+      <header className="landing__nav">
+        <a className="landing__brand" href="/">Yatharth&apos;s Watch Studio</a>
+        <a href="/designs" onClick={(event) => {
+          event.preventDefault();
+          onNavigate({ kind: "designs" });
+        }}>Saved designs</a>
+      </header>
       <div className="landing__copy">
-        <p className="eyebrow">Watch design studio</p>
-        <h1>Yatharth&apos;s Watch Studio</h1>
+        <h1>A watch.<br /><span>Entirely yours.</span></h1>
         <p className="landing__lede">
-          Explore case shapes, dial colors, and straps. Save the watches you want to keep.
+          The case. The dial. Every little detail.<br />Bring your own watch into view.
         </p>
         <div className="landing__actions">
-          <button
-            type="button"
-            className="btn btn--primary"
-            onClick={() => {
-              onNavigate({ kind: "studio", id: null });
-            }}
-          >
-            Create a watch
-          </button>
-          <button
-            type="button"
-            className="btn btn--quiet"
-            onClick={() => {
-              onNavigate({ kind: "designs" });
-            }}
-          >
-            Saved designs
+          <button type="button" className="btn btn--primary" onClick={() => {
+            onNavigate({ kind: "studio", id: null });
+          }}>
+            Create a watch <ArrowRight size={18} aria-hidden="true" />
           </button>
         </div>
+        <p className="landing__note">A concept studio for the watch you have in mind.</p>
       </div>
       <div className="landing__stage">
-        <WatchViewport
-          config={config}
-          view="three-quarter"
-          className="landing__canvas"
-          ariaLabel="Default watch preview in three-quarter view"
-        />
-        <p className="landing__caption">40 mm · Automatic · Leather strap</p>
+        <WatchViewport config={config} view="three-quarter" className="landing__canvas"
+          ariaLabel="Default watch preview in three-quarter view" />
       </div>
+      <footer className="landing__footer">
+        <span>Choose. Refine. Make it yours.</span>
+        <span>Live 3D preview</span>
+      </footer>
     </main>
   );
 }

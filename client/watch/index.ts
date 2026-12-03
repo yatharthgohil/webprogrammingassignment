@@ -9,6 +9,7 @@ export function mountWatch(canvas: HTMLCanvasElement, initial: WatchConfig): Wat
   return {
     update: (config) => scene.update(config),
     setView: (view) => scene.setView(view),
+    setFraming: (framing) => scene.setFraming(framing),
     dispose: () => scene.dispose(),
   };
 }

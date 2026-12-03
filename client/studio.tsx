@@ -276,7 +276,6 @@ export function Studio({
       ) : null}
 
       <nav className="steps" aria-label="Assembly steps">
-        <div className="eyebrow">Your design</div>
         {steps.map((entry) => (
           <button
             key={entry.id}
@@ -291,11 +290,6 @@ export function Studio({
             {entry.label}
           </button>
         ))}
-        <div className="step-note">
-          Start anywhere.
-          <br />
-          Every step stays editable.
-        </div>
       </nav>
 
       <Stage
@@ -333,14 +327,7 @@ export function Studio({
               : "Manual"}{" "}
           · {straps.find((entry) => entry.value === draft.config.strap.style)?.label ?? "Strap"} strap
         </strong>
-        <span>
-          {dirty
-            ? "Draft has unsaved changes"
-            : draft.id === null
-              ? "Not saved yet"
-              : "Draft matches the saved design"}
-        </span>
-        <span>{steps.find((entry) => entry.id === step)?.label}</span>
+        <span>Designed by you.</span>
       </footer>
     </div>
   );
@@ -356,9 +343,9 @@ function errorMessage(error: unknown, fallback: string): string {
 function BrandMark() {
   return (
     <svg viewBox="0 0 24 32" width="18" height="24" aria-hidden="true">
-      <path d="M8 1h8v7H8zM8 24h8v7H8z" fill="#d6dcd0" />
-      <circle cx="12" cy="16" r="9" fill="none" stroke="#365849" />
-      <path d="M12 10v6l4 2" fill="none" stroke="#365849" />
+      <path d="M8 1h8v7H8zM8 24h8v7H8z" fill="currentColor" opacity="0.25" />
+      <circle cx="12" cy="16" r="9" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M12 10v6l4 2" fill="none" stroke="currentColor" strokeWidth="1.5" />
     </svg>
   );
 }

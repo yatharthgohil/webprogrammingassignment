@@ -56,7 +56,6 @@ export function DesignsPage({ onNavigate }: { onNavigate: (route: Route) => void
     <main className="designs-page">
       <header className="designs-page__header">
         <div>
-          <p className="eyebrow">Library</p>
           <h1>Saved designs</h1>
         </div>
         <div className="designs-page__actions">
