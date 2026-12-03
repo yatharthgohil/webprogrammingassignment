@@ -216,7 +216,10 @@ export function buildWatchModel(config: WatchConfig): WatchModel {
 
   let calendarUpdate = (_date: Date): void => {};
   if (config.dial.calendar !== "none") {
-    const width = config.dial.calendar === "day-date" ? 7.5 : 3.4;
+    const width = Math.min(
+      config.dial.calendar === "day-date" ? 7.5 : 3.4,
+      (profile.x - openingInset) * 0.7,
+    );
     const x = (profile.x - openingInset) * 0.57;
     box("calendar-frame", width + 0.7, 3.1, 0.17, markerMaterial, x, 0, dialZ + 0.2);
     const { context, texture } = canvasTexture(512, 128);

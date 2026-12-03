@@ -12,7 +12,7 @@ const BASE = "/api/designs";
 
 function messageFrom(body: unknown, fallback: string): string {
   if (typeof body === "object" && body !== null && "message" in body) {
-    const message = (body as { message: unknown }).message;
+    const message = body.message;
     if (typeof message === "string" && message.trim().length > 0) {
       return message;
     }
@@ -22,7 +22,7 @@ function messageFrom(body: unknown, fallback: string): string {
 
 function issuesFrom(body: unknown): { path: string; message: string }[] | undefined {
   if (typeof body === "object" && body !== null && "issues" in body) {
-    const issues = (body as { issues: unknown }).issues;
+    const issues = body.issues;
     if (Array.isArray(issues)) {
       const parsed = issues.filter(
         (issue): issue is { path: string; message: string } =>
@@ -30,8 +30,8 @@ function issuesFrom(body: unknown): { path: string; message: string }[] | undefi
           issue !== null &&
           "path" in issue &&
           "message" in issue &&
-          typeof (issue as { path: unknown }).path === "string" &&
-          typeof (issue as { message: unknown }).message === "string",
+          typeof issue.path === "string" &&
+          typeof issue.message === "string",
       );
       if (parsed.length > 0) {
         return parsed;
@@ -47,7 +47,8 @@ async function readBody(response: Response): Promise<unknown> {
     return null;
   }
   try {
-    return JSON.parse(text) as unknown;
+    const body: unknown = JSON.parse(text);
+    return body;
   } catch {
     return null;
   }

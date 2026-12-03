@@ -143,15 +143,6 @@ export function DesignsPage({ onNavigate }: { onNavigate: (route: Route) => void
                   </button>
                   <button
                     type="button"
-                    className="btn btn--quiet btn--small"
-                    onClick={() => {
-                      onNavigate({ kind: "studio", id: design.id });
-                    }}
-                  >
-                    Edit
-                  </button>
-                  <button
-                    type="button"
                     className="btn btn--danger btn--small"
                     onClick={() => {
                       setDeleteError(null);

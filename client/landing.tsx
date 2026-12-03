@@ -8,11 +8,10 @@ export function Landing({ onNavigate }: { onNavigate: (route: Route) => void }) 
   return (
     <main className="landing">
       <div className="landing__copy">
-        <p className="eyebrow">Desktop concept studio</p>
+        <p className="eyebrow">Watch design studio</p>
         <h1>Yatharth&apos;s Watch Studio</h1>
         <p className="landing__lede">
-          Design a watch from the movement out, save named concepts, and open them again from one
-          local library.
+          Explore case shapes, dial colors, and straps. Save the watches you want to keep.
         </p>
         <div className="landing__actions">
           <button
@@ -42,7 +41,7 @@ export function Landing({ onNavigate }: { onNavigate: (route: Route) => void }) 
           className="landing__canvas"
           ariaLabel="Default watch preview in three-quarter view"
         />
-        <p className="landing__caption">Default configuration · Round case · Leather strap</p>
+        <p className="landing__caption">40 mm · Automatic · Leather strap</p>
       </div>
     </main>
   );

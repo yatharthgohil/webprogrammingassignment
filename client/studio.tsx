@@ -32,7 +32,15 @@ export function Studio({
   );
   const draftRef = useRef(draft);
   draftRef.current = draft;
-  const loadedIdRef = useRef<string | null>(route.id);
+  const loadedIdRef = useRef<string | null>(null);
+  const activeRef = useRef(true);
+
+  useEffect(() => {
+    activeRef.current = true;
+    return () => {
+      activeRef.current = false;
+    };
+  }, []);
 
   const dirty = isDirty(draft);
   useEffect(() => {
@@ -41,15 +49,13 @@ export function Studio({
 
   useEffect(() => {
     const id = route.id;
+    if (loadedIdRef.current === id) {
+      return;
+    }
     if (id === null) {
       loadedIdRef.current = null;
+      dispatch({ type: "reset-new" });
       setLoad({ status: "new" });
-      return;
-    }
-    if (loadedIdRef.current === id && load.status === "ready") {
-      return;
-    }
-    if (loadedIdRef.current === id && load.status === "loading") {
       return;
     }
     let cancelled = false;
@@ -73,7 +79,7 @@ export function Studio({
     return () => {
       cancelled = true;
     };
-  }, [route.id, load.status]);
+  }, [route.id]);
 
   const setConfig = useCallback((config: WatchConfig) => {
     dispatch({ type: "set-config", config });
@@ -98,6 +104,9 @@ export function Studio({
     try {
       const result =
         current.id === null ? await designs.create(sent) : await designs.update(current.id, sent);
+      if (!activeRef.current || loadedIdRef.current !== current.id) {
+        return;
+      }
       dispatch({ type: "save-succeeded", id: result.id, sent });
       if (current.id === null) {
         loadedIdRef.current = result.id;
@@ -107,6 +116,9 @@ export function Studio({
         setLoad({ status: "ready" });
       }
     } catch (error: unknown) {
+      if (!activeRef.current || loadedIdRef.current !== current.id) {
+        return;
+      }
       dispatch({
         type: "save-failed",
         message: errorMessage(error, "Save failed. Your draft is unchanged."),

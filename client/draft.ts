@@ -60,15 +60,13 @@ export function draftReducer(state: DraftState, action: DraftAction): DraftState
     case "save-start":
       return { ...state, saveState: "saving", saveError: null };
     case "save-succeeded": {
-      const unchanged =
-        state.name === action.sent.name &&
-        JSON.stringify(state.config) === JSON.stringify(action.sent.config);
       return {
         ...state,
         id: action.id,
+        name: state.name.trim() === action.sent.name ? action.sent.name : state.name,
         saveState: "idle",
         saveError: null,
-        acknowledged: unchanged ? action.sent : state.acknowledged,
+        acknowledged: action.sent,
       };
     }
     case "save-failed":

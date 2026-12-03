@@ -528,6 +528,15 @@ a {
   display: block;
 }
 
+.stage__hint {
+  position: absolute;
+  bottom: 12px;
+  margin: 0;
+  color: #878c82;
+  font-size: 10px;
+  pointer-events: none;
+}
+
 .canvas-head {
   position: absolute;
   left: 28px;

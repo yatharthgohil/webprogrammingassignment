@@ -180,7 +180,10 @@ function StepControls({
             options={movements}
             value={config.movement.kind}
             onChange={(kind) => {
-              onChange({ ...config, movement: { ...config.movement, kind } });
+              onChange({
+                ...config,
+                movement: { kind, seconds: kind === "quartz" ? "tick" : "sweep" },
+              });
             }}
             columns="cards"
           />

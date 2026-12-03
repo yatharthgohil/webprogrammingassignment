@@ -97,6 +97,7 @@ export function Stage({
           {fullscreen ? <X size={14} aria-hidden="true" /> : <Maximize2 size={14} aria-hidden="true" />}
         </button>
       </div>
+      <p className="stage__hint">Drag to rotate · Scroll to zoom</p>
 
       {fullscreen ? (
         <button
