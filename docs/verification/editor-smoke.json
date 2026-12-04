@@ -1,6 +1,7 @@
 {
   "passed": [
     "Landing opens a real WebGL editor",
+    "Corner title edits inline; Enter finishes and Escape restores the name",
     "Every case and strap family, dimensions, dial, hands and crown update",
     "Detail and full-watch framing differ and return to the same view",
     "Orbit, zoom and all four camera views operate",

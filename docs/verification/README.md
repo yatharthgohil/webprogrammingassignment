@@ -1,6 +1,6 @@
 # Verify the editor
 
-The committed `editor-smoke.json` records the production browser run after the neutral visual redesign. It passed nine checkpoints without JavaScript exceptions or failed HTTP responses. The screenshots show the same running app. `renderer-error.png` shows an injected 2D canvas failure with the previous watch and editing controls preserved.
+The committed `editor-smoke.json` records the production browser run after the neutral visual redesign. It passed ten checkpoints without JavaScript exceptions or failed HTTP responses. The screenshots show the same running app. `renderer-error.png` shows an injected 2D canvas failure with the previous watch and editing controls preserved.
 
 ## Repeat the browser check
 
@@ -15,11 +15,13 @@ node docs/verification/editor-smoke.mjs
 
 Set `STUDIO_BROWSER_PATH` to use an existing Chromium executable instead. The recorded Windows run used Node 22.16 and `C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe`.
 
-The script starts its own production server on port 3143, uses a temporary database, opens a headless browser, and closes both when done. It checks customization, orbit and camera presets, save failure recovery, reload, update, fullscreen, deletion, leaving during a save, and renderer error recovery. It writes fresh results and screenshots under `.audit/`.
+The script starts its own production server on port 3143, uses a temporary database, opens a headless browser, and closes both when done. It checks inline corner naming with Enter/Escape, customization, orbit and camera presets, save failure recovery, reload, update, fullscreen, deletion, leaving during a save, and renderer error recovery. It writes fresh results and screenshots under `.audit/`.
 
 The repeatable flow uses reduced motion and verifies that Detail and Full watch framing differ and return to the same rendered view. A separate live browser check with reduced motion off verified that framing and camera transitions settle and return to the same view, and that fullscreen Escape works. Ordinary dirty-draft back and forward navigation remains outside this flow. It explicitly tests canceling and accepting navigation during an in-flight save. No account or production database is involved.
 
-Impeccable inspected the editor at 1440×900 and 1280×800 and the small-screen adaptation at 390×844. Both desktop sizes keep the heading and next action in view. On small screens the inspector follows the watch stage, so Next requires scrolling; desktop remains the required target. Its changed-file detector returned no findings. An independent review identified display typography and hint contrast fixes; its follow-up scored both resolved.
+Impeccable inspected the refined editor at 1920?1080, 1440?900, 1280?800, and 1280?720, plus the small-screen adaptation at 390?844. The desktop sizes keep the title and Next action in view. On small screens the inspector follows the stage and Next requires scrolling; desktop remains the required target. A separate normal-motion browser check verified an 80-character name without page overflow, visible actions in every step at 1280?720, and keyboard focus scrolling the final dial color into view. Its record is `layout-refinement.json`.
+
+The layout scan returned no findings. The broader changed-file scan reports generic Geist warnings and design-token documentation advisories; the font intentionally preserves the user-approved identity. An independent visual review inspected the original marked screenshot and all new captures and returned `ship` with no material fixes.
 
 ## Evidence paths
 

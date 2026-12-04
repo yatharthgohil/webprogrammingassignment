@@ -14,6 +14,10 @@ colors:
   quiet-hover: "#eaeaec"
   danger: "#b42318"
   danger-surface: "#fff1f0"
+  step-surface: "#f1f1f4"
+  step-hover: "#e7e7eb"
+  dirty-indicator: "#a76b24"
+  input-hover: "#b8b8bd"
 typography:
   display:
     fontFamily: '"Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
@@ -40,11 +44,25 @@ typography:
   label:
     fontSize: "14px"
     fontWeight: 600
+  watch-name:
+    fontFamily: '"Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
+    fontSize: "clamp(26px, 2.4vw, 36px)"
+    fontWeight: 650
+    letterSpacing: "-0.035em"
+  control:
+    fontSize: "13px"
+  small:
+    fontSize: "12px"
+  caption:
+    fontSize: "11px"
+  fine:
+    fontSize: "10px"
 rounded:
   field: "9px"
   choice: "12px"
   thumbnail: "16px"
   dialog: "18px"
+  panel: "20px"
   button: "24px"
 spacing:
   compact: "8px"
@@ -78,10 +96,7 @@ components:
     backgroundColor: "{colors.panel}"
     rounded: "{rounded.field}"
     padding: "10px 14px"
-  text-input:
-    backgroundColor: "{colors.panel}"
-    rounded: "{rounded.field}"
-    padding: "12px 14px"
+
 ---
 
 # Design System: Yatharth's Watch Studio
@@ -127,15 +142,15 @@ Danger colors are reserved for destructive actions and error feedback.
 
 **Body Font:** the native system sans stack in frontmatter. Controls and supporting text retain the platform-native tool-interface character.
 
-Large headings use tight tracking and strong weight. Body and control text remain compact and readable. Display is the landing headline; headline is the collection heading; title is the inspector heading. Stage titles use a responsive size (`clamp(24px, 2.2vw, 36px)`) and title weight. Supporting control copy uses smaller sizes (12?13px); numeric dimensions use tabular figures.
+Large headings use tight tracking and strong weight. Body and control text remain compact and readable. Display is the landing headline; headline is the collection heading; title is the inspector heading. Stage titles use a responsive size (`clamp(26px, 2.4vw, 36px)`) and title weight. Supporting control copy uses smaller sizes (12?13px); numeric dimensions use tabular figures.
 
 ## Layout
 
-The desktop studio fills the viewport, with a document bar, horizontal numbered assembly navigation, a broad stage, and a scrolling inspector. The implemented base inspector is 380px; it becomes 340px at 1280px and below and 420px from 1700px. Base rows are 72px, 76px, flexible stage, and 40px footer. The stage remains the largest region.
+The desktop studio has one 64px header over a broad stage and an inset inspector. The inspector's grid track is 400px, 360px at 1280px and below, and 432px from 1700px; its outer margin keeps the panel separate from the canvas. The six assembly steps live in a compact 3?2 labeled group inside the panel. Only the inspector body scrolls; Next and review actions remain visible below it.
 
-At 760px and below, the header wraps, assembly navigation scrolls horizontally, the stage is 560px tall, and the inspector follows in document flow. At 1050px and below, header and step spacing compress. The landing uses an open two-column copy/watch composition, then stacks on narrow screens. Collection items use an auto-filling grid with a 280px minimum column and 32px gaps.
+At 760px and below the stage is 560px tall and the inspector follows in document flow, with its own bounded scroll area. The landing keeps its open two-column composition and stacks on narrow screens. Collection items retain an auto-filling grid with a 280px minimum column and 32px gaps.
 
-Use compact spacing within controls and broader section spacing between control groups. Panels are separated by fine rules rather than decorative containers.
+Keep tight groups inside each control and generous separation between decisions. Avoid adding another full-width toolbar or repeating the configuration in a footer.
 
 ## Elevation & Depth
 
@@ -143,13 +158,13 @@ Tonal surfaces and borders provide everyday structure. Shadows are restrained an
 
 ## Shapes
 
-Buttons are pill-shaped; fields and chips are softly rectangular; choice cards use more open rounded corners. Swatches and assembly numbers are circular. Collection thumbnails have rounded surfaces without enclosing their titles and actions in a decorative card. Selected options combine a dark boundary with an inset outline.
+Buttons are pill-shaped; fields and chips are softly rectangular; choice cards use more open rounded corners. Swatches are circular; assembly navigation uses compact rounded segments. Collection thumbnails have rounded surfaces without enclosing their titles and actions in a decorative card. Selected options combine a dark boundary with an inset outline.
 
 ## Components
 
 ### Buttons
 
-Primary actions use charcoal and white; quiet actions use the cool surface. Standard buttons have a 44px minimum height. Header Save is compact (38px); small collection actions are 36px. Pressed feedback scales enabled buttons to 0.98. Disabled controls reduce opacity to 0.45. Keyboard focus is a blue outline (3px) with separation (4px).
+Primary actions use charcoal and white; quiet actions use the cool surface. Standard buttons have a 44px minimum height. Header Save is compact (36px); small collection actions are 36px. Pressed feedback scales enabled buttons to 0.98. Disabled controls reduce opacity to 0.45. Keyboard focus is a blue outline (3px) with separation (4px).
 
 ### Choices and swatches
 
@@ -157,17 +172,17 @@ Choice cards hold a label and optional description. Chips handle short inline ch
 
 ### Inputs / Fields
 
-The naming field in the document bar is quiet at rest and reveals its surface on hover or focus. Full text fields use a thin control border and field radius. Dimension sliders pair the current value with the label and show endpoint values below.
+The watch title in the stage corner is the single naming field. A pencil and hover underline make editing discoverable; a blue underline indicates focus. Enter finishes editing and Escape restores the value from focus. Long names scroll horizontally within a bounded field. Review does not repeat the name input. Dimension sliders pair the current value with the label and show endpoint values below.
 
 ### Navigation
 
-All six assembly steps remain revisitable. Active state combines a charcoal number circle, darker text, and an underline. On narrow screens, numbers disappear while labels remain horizontally scrollable.
+All six assembly steps remain directly revisitable in the inspector. A 3?2 group uses short visible labels and full accessible names. The active step sits on a white segment with darker text; no extra horizontal navigation bar is added.
 
 ### Watch stage and camera dock
 
-Detail is the default framing and enlarges the case and dial. Full watch reveals the strap. A centered floating dock provides three-quarter, front, side, back, and fullscreen controls. The framing switch sits at the stage's upper right. The drag/zoom hint has an opaque cool-gray surface, compact padding (6px 12px), and rounded corners (16px) so dark straps cannot obscure its text. Fullscreen preserves the camera controls and exposes a Close action.
+Detail is the default framing and enlarges the case and dial. Full watch reveals the strap. A lower-left dock, clear of the watch center, provides three-quarter, front, side, back, and fullscreen controls. The framing switch sits at the stage's upper right. The drag/zoom hint sits directly above the dock on an opaque stage-colored surface. Neither the hint nor dock is centered across the watch. Fullscreen preserves the camera controls and exposes a Close action.
 
-Selection transitions take 160ms; inspector entry takes 240ms; camera movement takes 620ms. The assembly underline currently takes 300ms. Reduced-motion preferences disable authored CSS transitions/animations and camera tweening.
+Selection transitions take 160ms; inspector entry takes 240ms; camera movement takes 620ms. Reduced-motion preferences disable authored CSS transitions/animations and camera tweening.
 
 ## Do's and Don'ts
 

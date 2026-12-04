@@ -1,0 +1,9 @@
+{
+  "checks": [
+    "80-character corner title fits",
+    "All step actions visible at 1280x720",
+    "Keyboard focus reveals final dial color control",
+    "Normal-motion mode has no runtime exceptions"
+  ],
+  "errors": []
+}

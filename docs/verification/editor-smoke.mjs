@@ -50,6 +50,16 @@ try {
   const canvas = page.locator('.stage__canvas');
   assert.equal(await canvas.evaluate(node => !!node.getContext('webgl2') && !node.getContext('webgl2').isContextLost()), true);
   record('Landing opens a real WebGL editor');
+  const cornerName = page.getByRole('textbox', { name: 'Design name', exact: true });
+  const originalName = await cornerName.inputValue();
+  await cornerName.fill('Cancel this name');
+  await cornerName.press('Escape');
+  assert.equal(await cornerName.inputValue(), originalName);
+  await cornerName.fill('My corner title');
+  await cornerName.press('Enter');
+  assert.equal(await cornerName.evaluate(node => node !== document.activeElement), true);
+  assert.equal(await cornerName.inputValue(), 'My corner title');
+  record('Corner title edits inline; Enter finishes and Escape restores the name');
   await inspector.getByRole('button', { name: /^Quartz/ }).click();
   assert.equal(await inspector.getByRole('button', { name: 'Tick', exact: true }).getAttribute('aria-pressed'), 'true');
   await inspector.getByRole('button', { name: /^Automatic/ }).click();

@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { ApiError } from "../shared/design.js";
-import { bezels, cases, finishes, straps, type WatchConfig } from "../shared/watch.js";
+import { movements, straps, type WatchConfig } from "../shared/watch.js";
 import { createDraft, draftReducer, isDirty } from "./draft";
 import { designs } from "./designs";
 import { Inspector, steps, type StudioStep } from "./inspector";
@@ -139,16 +139,9 @@ export function Studio({
 
   const stageTitle = draft.name.trim().length > 0 ? draft.name.trim() : "Untitled design";
 
-  const stageSubtitle = useMemo(() => {
-    const shape = cases.find((entry) => entry.value === draft.config.case.shape)?.label ?? "Case";
-    const finish =
-      finishes.find((entry) => entry.value === draft.config.case.finish)?.label ?? "Finish";
-    const strap =
-      straps.find((entry) => entry.value === draft.config.strap.style)?.label ?? "Strap";
-    const bezel =
-      bezels.find((entry) => entry.value === draft.config.bezel.style)?.label ?? "Bezel";
-    return `${shape} case · ${finish} · ${bezel} bezel · ${draft.config.case.diameterMm} mm · ${strap} strap`;
-  }, [draft.config]);
+  const movement = movements.find((entry) => entry.value === draft.config.movement.kind)?.label ?? "Movement";
+  const strap = straps.find((entry) => entry.value === draft.config.strap.style)?.label ?? "Strap";
+  const stageSubtitle = `${draft.config.case.diameterMm} mm · ${movement} · ${strap}`;
 
   if (load.status === "loading") {
     return (
@@ -213,28 +206,6 @@ export function Studio({
           <span>Yatharth&apos;s Watch Studio</span>
         </a>
 
-        <div className="document">
-          <input
-            className="name"
-            aria-label="Design name"
-            type="text"
-            maxLength={80}
-            value={draft.name}
-            onChange={(event) => {
-              setName(event.target.value);
-            }}
-          />
-          <span className="status" role="status">
-            {draft.saveState === "saving"
-              ? "Saving…"
-              : dirty
-                ? "Unsaved changes"
-                : draft.id === null
-                  ? "Not saved yet"
-                  : "Saved"}
-          </span>
-        </div>
-
         <div className="actions">
           <a
             className="library"
@@ -275,26 +246,13 @@ export function Studio({
         </div>
       ) : null}
 
-      <nav className="steps" aria-label="Assembly steps">
-        {steps.map((entry) => (
-          <button
-            key={entry.id}
-            type="button"
-            className={entry.id === step ? "step active" : "step"}
-            aria-current={entry.id === step ? "step" : undefined}
-            onClick={() => {
-              setStep(entry.id);
-            }}
-          >
-            <span>{entry.index}</span>
-            {entry.label}
-          </button>
-        ))}
-      </nav>
-
       <Stage
         config={draft.config}
         title={stageTitle}
+        name={draft.name}
+        onNameChange={setName}
+        saveStatus={draft.saveState === "saving" ? "Saving…" : dirty ? "Unsaved changes" : draft.id === null ? "Not saved yet" : "Saved"}
+        dirty={dirty}
         subtitle={stageSubtitle}
         fullscreen={fullscreen}
         onToggleFullscreen={setFullscreen}
@@ -302,9 +260,8 @@ export function Studio({
 
       <Inspector
         step={step}
+        onStepChange={setStep}
         config={draft.config}
-        name={draft.name}
-        onNameChange={setName}
         onChange={setConfig}
         onNext={nextStep}
         onOpenFullscreen={() => {
@@ -317,18 +274,6 @@ export function Studio({
         saveLabel={saveLabel}
       />
 
-      <footer className="footer">
-        <strong>
-          {draft.config.case.diameterMm} mm ·{" "}
-          {draft.config.movement.kind === "quartz"
-            ? "Quartz"
-            : draft.config.movement.kind === "automatic"
-              ? "Automatic"
-              : "Manual"}{" "}
-          · {straps.find((entry) => entry.value === draft.config.strap.style)?.label ?? "Strap"} strap
-        </strong>
-        <span>Designed by you.</span>
-      </footer>
     </div>
   );
 }

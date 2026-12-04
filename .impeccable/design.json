@@ -202,6 +202,11 @@
         "name": "dialog",
         "value": "0 18px 60px #00000020",
         "purpose": "Separate a modal from its backdrop."
+      },
+      {
+        "name": "inspector-panel",
+        "value": "0 8px 36px #17172506",
+        "purpose": "Separate the inset controls from the open stage."
       }
     ],
     "motion": [
@@ -219,11 +224,6 @@
         "name": "camera",
         "value": "620ms",
         "purpose": "Smoothly move between camera targets; disabled for reduced motion."
-      },
-      {
-        "name": "step-underline",
-        "value": "300ms",
-        "purpose": "Current active-step underline transition."
       },
       {
         "name": "ease",
@@ -273,12 +273,11 @@
       "css": ".ds-button-quiet{font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;transition:background-color 160ms ease,color 160ms ease,border-color 160ms ease,box-shadow 160ms ease,transform 160ms cubic-bezier(.16,1,.3,1);border:0;min-height:44px;padding:11px 22px;border-radius:24px;font-size:14px;font-weight:550;background:var(--surface,#f5f5f7);color:var(--ink,#1d1d1f);cursor:pointer}.ds-button-quiet:hover{background:#eaeaec}.ds-button-quiet:active{transform:scale(.98)}.ds-button-quiet:focus-visible{outline:3px solid var(--focus,#0071e3);outline-offset:4px;} @media(prefers-reduced-motion:reduce){[class^=\"ds-\"]{transition:none!important}}"
     },
     {
-      "name": "Text Field",
+      "name": "Inline Watch Title",
       "kind": "input",
-      "refersTo": "text-input",
-      "description": "Named design or review field.",
-      "html": "<label class=\"ds-field-label\" for=\"ds-name\">Design name</label><input id=\"ds-name\" class=\"ds-field\" value=\"My watch\">",
-      "css": ".ds-field-label{font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;display:block;font-size:13px;font-weight:600;margin-bottom:10px}.ds-field{font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;font-size:14px;color:var(--ink,#1d1d1f);background:#fff;border:1px solid #d2d2d7;border-radius:9px;padding:12px 14px}.ds-field:focus-visible{outline:3px solid var(--focus,#0071e3);outline-offset:4px;} @media(prefers-reduced-motion:reduce){[class^=\"ds-\"]{transition:none!important}}"
+      "description": "The stage title is editable; Enter finishes and Escape restores the previous name.",
+      "html": "<label class=\"ds-name\">Watch name<input aria-label=\"Design name\" value=\"My watch\"></label>",
+      "css": ".ds-name{display:flex;flex-direction:column;gap:8px;font:12px -apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;color:#6e6e73}.ds-name input{width:100%;max-width:420px;min-width:0;border:0;border-bottom:1px solid transparent;background:transparent;color:#1d1d1f;font:650 30px Geist,sans-serif;text-overflow:ellipsis}.ds-name input:focus{outline:none;border-bottom-color:#0071e3}"
     },
     {
       "name": "Choice Chip",
@@ -299,14 +298,14 @@
     {
       "name": "Assembly Navigation",
       "kind": "nav",
-      "description": "Revisitable horizontal steps with a numbered active state.",
-      "html": "<nav class=\"ds-steps\" aria-label=\"Assembly steps\"><button class=\"ds-step\" aria-current=\"step\"><span>1</span>Movement</button><button class=\"ds-step\"><span>2</span>Case</button></nav>",
-      "css": ".ds-steps{display:flex;gap:28px;border-bottom:1px solid var(--line,#e5e5e8)}.ds-step{font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;transition:background-color 160ms ease,color 160ms ease,border-color 160ms ease,box-shadow 160ms ease,transform 160ms cubic-bezier(.16,1,.3,1);position:relative;display:flex;align-items:center;gap:10px;padding:24px 8px;border:0;background:#fff;color:var(--muted,#6e6e73);font-size:14px;font-weight:500;cursor:pointer}.ds-step span{display:grid;place-items:center;width:23px;height:23px;border-radius:50%;background:#ededf0;font-size:10px;font-weight:600}.ds-step:hover,.ds-step[aria-current]{color:var(--ink,#1d1d1f)}.ds-step[aria-current]{box-shadow:inset 0 -2px var(--ink,#1d1d1f)}.ds-step[aria-current] span{background:var(--ink,#1d1d1f);color:#fff}.ds-step:focus-visible{outline:3px solid var(--focus,#0071e3);outline-offset:4px;} @media(prefers-reduced-motion:reduce){[class^=\"ds-\"]{transition:none!important}}"
+      "description": "Six direct assembly jumps in a compact 3?2 inspector group.",
+      "html": "<nav class=\"ds-steps\" aria-label=\"Assembly steps\"><button class=\"ds-step\" aria-current=\"step\">Movement</button><button class=\"ds-step\">Case</button><button class=\"ds-step\">Dial</button><button class=\"ds-step\">Details</button><button class=\"ds-step\">Strap</button><button class=\"ds-step\">Review</button></nav>",
+      "css": ".ds-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:15px;background:#f1f1f4}.ds-step{min-height:34px;padding:7px 5px;border:0;border-radius:11px;font:500 12px -apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;color:#65656a;background:transparent;cursor:pointer}.ds-step[aria-current]{color:#1d1d1f;background:#fff;box-shadow:0 2px 5px #0000000a}.ds-step:focus-visible{outline:3px solid #0071e3;outline-offset:4px}"
     },
     {
       "name": "Camera Dock",
       "kind": "custom",
-      "description": "Floating camera controls remain accessible over the watch stage.",
+      "description": "Lower-left view controls keep the center of the watch unobstructed.",
       "html": "<div class=\"ds-camera\" role=\"group\" aria-label=\"Camera views\"><button aria-pressed=\"true\">3/4</button><button aria-pressed=\"false\">Front</button><button aria-pressed=\"false\">Side</button><button aria-pressed=\"false\">Back</button></div>",
       "css": ".ds-camera{display:inline-flex;gap:4px;padding:6px;background:#fff;border-radius:26px;box-shadow:0 4px 20px #0000000a}.ds-camera button{font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;transition:background-color 160ms ease,color 160ms ease,border-color 160ms ease,box-shadow 160ms ease,transform 160ms cubic-bezier(.16,1,.3,1);border:0;min-width:46px;height:34px;padding:7px 13px;border-radius:18px;font-size:12px;background:#fff;color:#65656a;cursor:pointer}.ds-camera button:hover{background:var(--surface,#f5f5f7)}.ds-camera button[aria-pressed=\"true\"]{background:var(--ink,#1d1d1f);color:#fff}.ds-camera button:focus-visible{outline:3px solid var(--focus,#0071e3);outline-offset:4px;} @media(prefers-reduced-motion:reduce){[class^=\"ds-\"]{transition:none!important}}"
     }

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Maximize2, X } from "lucide-react";
+import { Maximize2, Pencil, X } from "lucide-react";
 import type { CameraView, WatchConfig } from "../shared/watch.js";
 import { WatchViewport } from "./viewport";
 
@@ -10,22 +10,23 @@ const cameraViews: { value: CameraView; label: string }[] = [
   { value: "back", label: "Back" },
 ];
 
-const viewTags: Record<CameraView, string> = {
-  "three-quarter": "Three-quarter view",
-  front: "Front view",
-  side: "Side view",
-  back: "Back view",
-};
-
 export function Stage({
   config,
   title,
+  name,
+  onNameChange,
+  saveStatus,
+  dirty,
   subtitle,
   fullscreen,
   onToggleFullscreen,
 }: {
   config: WatchConfig;
   title: string;
+  name: string;
+  onNameChange: (name: string) => void;
+  saveStatus: string;
+  dirty: boolean;
   subtitle: string;
   fullscreen: boolean;
   onToggleFullscreen: (next: boolean) => void;
@@ -33,6 +34,7 @@ export function Stage({
   const [view, setView] = useState<CameraView>("three-quarter");
   const [framing, setFraming] = useState<"detail" | "full">("detail");
   const closeRef = useRef<HTMLButtonElement | null>(null);
+  const nameBeforeEdit = useRef(name);
 
   useEffect(() => {
     if (!fullscreen) {
@@ -57,12 +59,32 @@ export function Stage({
       aria-label="Watch stage"
     >
       <div className="canvas-head">
-        <h1>{title}</h1>
+        <h1 className="watch-name" aria-label={title}>
+          <label className="watch-name__field">
+            <input
+              aria-label="Design name"
+              title="Rename your watch"
+              type="text"
+              maxLength={80}
+              spellCheck={false}
+              placeholder="Untitled design"
+              value={name}
+              onFocus={() => { nameBeforeEdit.current = name; }}
+              onChange={(event) => { onNameChange(event.target.value); }}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") event.currentTarget.blur();
+                if (event.key === "Escape") {
+                  event.stopPropagation();
+                  onNameChange(nameBeforeEdit.current);
+                  event.currentTarget.blur();
+                }
+              }}
+            />
+            <Pencil size={15} aria-hidden="true" />
+          </label>
+        </h1>
         <p>{subtitle}</p>
-      </div>
-
-      <div className="view-tag" aria-live="polite">
-        {viewTags[view]}
+        <span className={dirty ? "status status--dirty" : "status"} role="status">{saveStatus}</span>
       </div>
 
       <div className="framing" role="group" aria-label="Watch framing">

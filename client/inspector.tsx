@@ -31,13 +31,13 @@ export type StudioStep =
   | "strap"
   | "review";
 
-export const steps: { id: StudioStep; label: string; index: string }[] = [
-  { id: "movement", label: "Movement", index: "01" },
-  { id: "case", label: "Case & bezel", index: "02" },
-  { id: "dial", label: "Dial & hands", index: "03" },
-  { id: "crown", label: "Crown & lugs", index: "04" },
-  { id: "strap", label: "Strap", index: "05" },
-  { id: "review", label: "Review", index: "06" },
+export const steps: { id: StudioStep; label: string; shortLabel: string; index: string }[] = [
+  { id: "movement", label: "Movement", shortLabel: "Movement", index: "01" },
+  { id: "case", label: "Case & bezel", shortLabel: "Case", index: "02" },
+  { id: "dial", label: "Dial & hands", shortLabel: "Dial", index: "03" },
+  { id: "crown", label: "Crown & lugs", shortLabel: "Details", index: "04" },
+  { id: "strap", label: "Strap", shortLabel: "Strap", index: "05" },
+  { id: "review", label: "Review", shortLabel: "Review", index: "06" },
 ];
 
 const secondsOptions = [
@@ -86,9 +86,8 @@ function optionCards<T extends string>({
 
 export function Inspector({
   step,
+  onStepChange,
   config,
-  name,
-  onNameChange,
   onChange,
   onNext,
   onOpenFullscreen,
@@ -97,9 +96,8 @@ export function Inspector({
   saveLabel,
 }: {
   step: StudioStep;
+  onStepChange: (step: StudioStep) => void;
   config: WatchConfig;
-  name: string;
-  onNameChange: (name: string) => void;
   onChange: (config: WatchConfig) => void;
   onNext: () => void;
   onOpenFullscreen: () => void;
@@ -113,53 +111,45 @@ export function Inspector({
 
   return (
     <aside className="inspector" aria-label="Design controls">
-      <div className="section-title">
-        <h2>{stepMeta.label}</h2>
-        <small>
-          {stepMeta.index} / 0{steps.length}
-        </small>
-      </div>
-      <p className="inspector-intro">{stepIntroductions[step]}</p>
-
-      <div className="main-controls" key={step}>
+      <nav className="steps" aria-label="Assembly steps">
+        {steps.map((entry) => (
+          <button
+            key={entry.id}
+            type="button"
+            className={entry.id === step ? "step active" : "step"}
+            aria-label={`${entry.index} ${entry.label}`}
+            aria-current={entry.id === step ? "step" : undefined}
+            onClick={() => onStepChange(entry.id)}
+          >
+            {entry.shortLabel}
+          </button>
+        ))}
+      </nav>
+      <div className="inspector-body" key={step}>
+        <div className="section-title">
+          <h2>{stepMeta.label}</h2>
+          <small>{stepMeta.index} / 0{steps.length}</small>
+        </div>
+        <p className="inspector-intro">{stepIntroductions[step]}</p>
         <StepControls step={step} config={config} onChange={onChange} />
       </div>
-
-      {step === "review" ? (
-        <div className="review-save">
-          <label className="field-label" htmlFor="review-name">
-            Design name
-          </label>
-          <input
-            id="review-name"
-            className="text-input"
-            type="text"
-            maxLength={80}
-            value={name}
-            onChange={(event) => {
-              onNameChange(event.target.value);
-            }}
-          />
+      <div className="inspector-actions">
+        {step === "review" ? (
           <div className="review-buttons">
-            <button
-              type="button"
-              className="btn btn--primary"
-              onClick={onSave}
-              disabled={!saveEnabled}
-            >
+            <button type="button" className="btn btn--primary" onClick={onSave} disabled={!saveEnabled}>
               {saveLabel}
             </button>
             <button type="button" className="btn btn--quiet" onClick={onOpenFullscreen}>
               Fullscreen view
             </button>
           </div>
-        </div>
-      ) : (
-        <button type="button" className="next" onClick={onNext}>
-          Next: {next.label}
-          <ArrowRight size={16} aria-hidden="true" />
-        </button>
-      )}
+        ) : (
+          <button type="button" className="next" onClick={onNext}>
+            Next: {next.label}
+            <ArrowRight size={16} aria-hidden="true" />
+          </button>
+        )}
+      </div>
     </aside>
   );
 }
