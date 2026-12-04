@@ -46,7 +46,7 @@ interface BodyParserError extends Error {
 
 const idSchema = z.uuid();
 
-const spaPaths = ["/", "/studio", "/designs", "/studio/:id", "/login", "/signup"];
+const spaPaths = ["/", "/studio", "/designs", "/studio/:id", "/login", "/signup", "/blog", "/blog/:slug"];
 
 const STATE_CHANGING = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 

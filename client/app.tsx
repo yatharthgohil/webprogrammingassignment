@@ -5,7 +5,9 @@ import { AccountMenu } from "./account-menu";
 import { auth } from "./auth";
 import { AuthPage } from "./auth-page";
 import { Landing } from "./landing";
-import { currentRoute, pushRoute, replaceRoute, type Route } from "./router";
+import { currentRoute, pushRoute, replaceRoute, isProtectedRoute, type Route } from "./router";
+import { BlogPage, BlogArticle } from "./blog";
+
 import { Studio } from "./studio";
 
 type SessionState =
@@ -39,7 +41,7 @@ export function App() {
 
   useEffect(() => {
     if (session.status !== "ready") return;
-    if (session.user === null && (route.kind === "studio" || route.kind === "designs")) {
+    if (session.user === null && isProtectedRoute(route)) {
       const next: Route = { kind: "login", next: route };
       replaceRoute(next);
       setRoute(next);
@@ -150,7 +152,7 @@ export function App() {
     return <AuthPage key={route.kind} route={route} onNavigate={navigate} onAuthenticated={completeAuthentication} />;
   }
 
-  if ((route.kind === "studio" || route.kind === "designs") && user === null) {
+  if (isProtectedRoute(route) && user === null) {
     return <main className="studio-status" aria-live="polite">
       <h1>{session.status === "error" ? "Your studio is here." : "Opening your studio…"}</h1>
       <p>{session.status === "error" ? session.message : "Checking your account."}</p>
@@ -175,6 +177,10 @@ export function App() {
   if (route.kind === "designs" && user !== null) {
     return <DesignsPage onNavigate={navigate} account={account} user={user} />;
   }
+
+
+  if (route.kind === "blog") return <BlogPage onNavigate={navigate} account={account} signedIn={user !== null} />;
+  if (route.kind === "article") return <BlogArticle slug={route.slug} onNavigate={navigate} account={account} signedIn={user !== null} />;
 
   return <Landing onNavigate={navigate} account={account} signedIn={user !== null} />;
 }

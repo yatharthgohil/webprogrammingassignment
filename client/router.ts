@@ -4,6 +4,8 @@ export type ProtectedRoute =
 
 export type Route =
   | { kind: "landing" }
+  | { kind: "blog" }
+  | { kind: "article"; slug: string }
   | ProtectedRoute
   | { kind: "login" | "signup"; next: ProtectedRoute };
 
@@ -12,12 +14,13 @@ export function parsePath(pathname: string): Route {
   pathname = url.pathname;
   if (pathname === "/login" || pathname === "/signup") {
     const destination = url.searchParams.get("next");
-    const next = destination?.startsWith("/studio") || destination === "/designs"
+    const next = destination?.startsWith("/studio/") || destination === "/studio" || destination === "/designs"
+
       ? parsePath(destination)
       : null;
     return {
       kind: pathname === "/login" ? "login" : "signup",
-      next: next?.kind === "studio" || next?.kind === "designs" ? next : { kind: "designs" },
+      next: next !== null && isProtectedRoute(next) ? next : { kind: "designs" },
     };
   }
   if (pathname === "/studio") {
@@ -30,6 +33,11 @@ export function parsePath(pathname: string): Route {
   if (pathname === "/designs") {
     return { kind: "designs" };
   }
+  if (pathname === "/blog") return { kind: "blog" };
+  if (pathname.startsWith("/blog/")) {
+    return { kind: "article", slug: pathname.slice("/blog/".length) };
+  }
+
   return { kind: "landing" };
 }
 
@@ -41,6 +49,11 @@ export function pathFor(route: Route): string {
       return route.id === null ? "/studio" : `/studio/${route.id}`;
     case "designs":
       return "/designs";
+    case "blog":
+      return "/blog";
+    case "article":
+      return `/blog/${encodeURIComponent(route.slug)}`;
+
     case "login":
     case "signup":
       return `/${route.kind}?next=${encodeURIComponent(pathFor(route.next))}`;
@@ -49,6 +62,10 @@ export function pathFor(route: Route): string {
       return _exhaustive;
     }
   }
+}
+
+export function isProtectedRoute(route: Route): route is ProtectedRoute {
+  return route.kind === "studio" || route.kind === "designs";
 }
 
 export function currentRoute(): Route {

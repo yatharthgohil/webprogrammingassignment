@@ -16,6 +16,7 @@ export function Landing({ onNavigate, account, signedIn }: {
       <header className="landing__nav">
         <a className="landing__brand" href="/">Yatharth&apos;s Watch Studio</a>
         <div className="landing__links">
+        <a href="/blog" onClick={event => { event.preventDefault(); onNavigate({ kind: "blog" }); }}>Blog</a>
         {signedIn ? <a href="/designs" onClick={(event) => {
           event.preventDefault();
           onNavigate({ kind: "designs" });
