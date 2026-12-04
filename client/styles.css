@@ -290,6 +290,8 @@ button.design-card__thumb:hover, .design-card__new:hover .design-card__thumb { b
   .topbar { padding: 0 20px; gap: 12px; }
   .brand { font-size: 12px; gap: 8px; }
   .brand svg { display: none; }
+  .topbar .brand span { display: none; }
+  .topbar .brand svg { display: block; }
   .actions { gap: 12px; }
   .library { font-size: 11px; }
   .save { padding: 8px 18px; }

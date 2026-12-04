@@ -23,3 +23,5 @@ CROSS-SURFACE: The landing page uses a bold two-line headline beside the real ro
 Pinned brief: "strong bold clean aesthetic similar to apple and very smooth", with the existing visual editor and live rotatable watch experience.
 
 Refinement: the user approved the overall visual identity but rejected stacked navigation, the centered view controls, and naming under Review. Preserve the palette and typography while simplifying those structures.
+
+Return flow: the header exposes Gallery with a back arrow, and the Review actions include Back to gallery beside saving. The hour and minute hands stay at 10:10; the seconds hand ticks or sweeps with the chosen movement behavior.

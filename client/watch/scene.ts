@@ -13,7 +13,7 @@ import {
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import type { CameraView, WatchConfig } from "../../shared/watch.js";
-import { presentationHandRotations } from "./clock.js";
+import { presentationHandRotations, secondsHandRotation } from "./clock.js";
 import { buildWatchModel } from "./geometry.js";
 import type { WatchModel, WatchPresentation } from "./types.js";
 
@@ -116,6 +116,7 @@ export function createWatchScene(
   let model: WatchModel | null = null;
   let modelBox = new Box3();
   let configKey = "";
+  let secondsMode = initial.movement.seconds;
   let currentView: CameraView = "three-quarter";
   let framing: "detail" | "full" = presentation === "showcase" ? "full" : "detail";
   let autoFrame = true;
@@ -249,7 +250,11 @@ export function createWatchScene(
     lastRenderTime = now;
     if (tween) applyTween(now);
     else controls.update(elapsed);
-    model?.updateCalendar(new Date());
+    if (model) {
+      const date = new Date();
+      model.secondHand.rotation.z = secondsHandRotation(date, secondsMode);
+      model.updateCalendar(date);
+    }
     renderer.render(scene, camera);
   }
 
@@ -346,6 +351,7 @@ export function createWatchScene(
       modelBox.max.z = center.z + radius;
     }
     configKey = JSON.stringify(config);
+    secondsMode = config.movement.seconds;
   }
 
   function update(config: WatchConfig): void {

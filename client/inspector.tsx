@@ -94,6 +94,7 @@ export function Inspector({
   onSave,
   saveEnabled,
   saveLabel,
+  onBackToGallery,
 }: {
   step: StudioStep;
   onStepChange: (step: StudioStep) => void;
@@ -104,6 +105,7 @@ export function Inspector({
   onSave: () => void;
   saveEnabled: boolean;
   saveLabel: string;
+  onBackToGallery: () => void;
 }) {
   const stepIndex = steps.findIndex((entry) => entry.id === step);
   const stepMeta = steps[stepIndex === -1 ? 0 : stepIndex];
@@ -138,6 +140,9 @@ export function Inspector({
           <div className="review-buttons">
             <button type="button" className="btn btn--primary" onClick={onSave} disabled={!saveEnabled}>
               {saveLabel}
+            </button>
+            <button type="button" className="btn btn--quiet" onClick={onBackToGallery}>
+              Back to gallery
             </button>
             <button type="button" className="btn btn--quiet" onClick={onOpenFullscreen}>
               Fullscreen view

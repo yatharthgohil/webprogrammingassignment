@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { ApiError } from "../shared/design.js";
 import type { ReactNode } from "react";
+import { ArrowLeft } from "lucide-react";
 import { movements, straps, type WatchConfig } from "../shared/watch.js";
 import { createDraft, draftReducer, isDirty } from "./draft";
 import { designs } from "./designs";
@@ -200,6 +201,7 @@ export function Studio({
         <a
           className="brand"
           href="/"
+          aria-label="Yatharth's Watch Studio home"
           onClick={(event) => {
             event.preventDefault();
             onNavigate({ kind: "landing" });
@@ -211,14 +213,16 @@ export function Studio({
 
         <div className="actions">
           <a
-            className="library"
+            className="btn btn--quiet btn--small library"
             href="/designs"
+            aria-label="Back to gallery"
             onClick={(event) => {
               event.preventDefault();
               onNavigate({ kind: "designs" });
             }}
           >
-            Saved designs
+            <ArrowLeft size={15} aria-hidden="true" />
+            Gallery
           </a>
           <button
             type="button"
@@ -276,6 +280,7 @@ export function Studio({
         }}
         saveEnabled={draft.saveState !== "saving"}
         saveLabel={saveLabel}
+        onBackToGallery={() => onNavigate({ kind: "designs" })}
       />
 
     </div>

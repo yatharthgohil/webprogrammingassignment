@@ -10,7 +10,7 @@ The studio is a React and TypeScript application. Direct Three.js owns the canva
 
 `shared/auth.ts` owns registration, login, public user, and session schemas. Account entry returns to the requested studio or saved-designs route. The server requires a valid cookie session for every design operation and filters all queries by that account's identity. Legacy designs with no owner stay preserved and private. Password hashes and session tokens never appear in public user records.
 
-Watch presentation is separate from saved configuration. Editor mode keeps open straps, fixed 10:10 hands, and canonical camera views. Landing showcase mode bends the strap geometry into a wrist loop and automatically orbits the watch. Reduced motion disables automatic rotation, and hidden documents pause rendering.
+Watch presentation is separate from saved configuration. Editor mode keeps open straps, fixed 10:10 hour/minute hands, and canonical camera views. The seconds hand follows the selected tick or sweep behavior. Landing showcase mode bends the strap geometry into a wrist loop and automatically orbits the watch. Reduced motion disables automatic orbiting, while functional seconds continue to move. Hidden documents pause rendering.
 
 ## Ownership
 
