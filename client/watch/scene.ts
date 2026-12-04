@@ -15,7 +15,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import type { CameraView, WatchConfig } from "../../shared/watch.js";
 import { presentationHandRotations } from "./clock.js";
 import { buildWatchModel } from "./geometry.js";
-import type { WatchModel } from "./types.js";
+import type { WatchModel, WatchPresentation } from "./types.js";
 
 const VIEW_DIRECTIONS: Record<CameraView, Vector3> = {
   "three-quarter": new Vector3(0.38, 0.46, 1).normalize(),
@@ -26,6 +26,8 @@ const VIEW_DIRECTIONS: Record<CameraView, Vector3> = {
 
 const TWEEN_MS = 620;
 const FIT_MARGIN = 1.08;
+const SHOWCASE_DIRECTION = new Vector3(0.95, 0.28, 1).normalize();
+const SHOWCASE_ROTATION_SECONDS = 54;
 
 export interface WatchScene {
   update(config: WatchConfig): void;
@@ -72,6 +74,7 @@ function createRenderer(canvas: HTMLCanvasElement): WebGLRenderer {
 export function createWatchScene(
   canvas: HTMLCanvasElement,
   initial: WatchConfig,
+  presentation: WatchPresentation = "editor",
 ): WatchScene {
   const renderer = createRenderer(canvas);
   const scene = new Scene();
@@ -101,22 +104,27 @@ export function createWatchScene(
   controls.enablePan = false;
   controls.rotateSpeed = 0.7;
   controls.zoomSpeed = 0.8;
+  controls.enableZoom = presentation !== "showcase";
   controls.minPolarAngle = Math.PI * 0.08;
   controls.maxPolarAngle = Math.PI * 0.92;
 
-  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
+  let reduceMotion = motionPreference.matches;
+  controls.autoRotate = presentation === "showcase" && !reduceMotion;
+  controls.autoRotateSpeed = 60 / SHOWCASE_ROTATION_SECONDS;
 
   let model: WatchModel | null = null;
   let modelBox = new Box3();
   let configKey = "";
   let currentView: CameraView = "three-quarter";
-  let framing: "detail" | "full" = "detail";
+  let framing: "detail" | "full" = presentation === "showcase" ? "full" : "detail";
   let autoFrame = true;
   let tween: CameraTween | null = null;
   let width = 0;
   let height = 0;
   let raf = 0;
   let disposed = false;
+  let lastRenderTime: number | null = null;
 
   if (!canvas.hasAttribute("aria-label")) {
     canvas.setAttribute(
@@ -178,7 +186,9 @@ export function createWatchScene(
   }
 
   function framingFor(view: CameraView): Framing {
-    const direction = VIEW_DIRECTIONS[view];
+    const direction = presentation === "showcase" && view === "three-quarter"
+      ? SHOWCASE_DIRECTION
+      : VIEW_DIRECTIONS[view];
     const center = modelBox.getCenter(new Vector3());
     const distance = computeDistance(direction);
     const position = center.clone().addScaledVector(direction, distance);
@@ -197,7 +207,7 @@ export function createWatchScene(
     currentView = view;
     const framing = framingFor(view);
     applyBounds(framing.distance);
-    if (immediate || reduceMotion) {
+    if (immediate || reduceMotion || presentation === "showcase") {
       tween = null;
       controls.enabled = true;
       controls.target.copy(framing.center);
@@ -235,8 +245,10 @@ export function createWatchScene(
 
   function render(now: number): void {
     if (width === 0 || height === 0) return;
+    const elapsed = lastRenderTime === null ? 0 : Math.min((now - lastRenderTime) / 1000, 0.1);
+    lastRenderTime = now;
     if (tween) applyTween(now);
-    else controls.update();
+    else controls.update(elapsed);
     model?.updateCalendar(new Date());
     renderer.render(scene, camera);
   }
@@ -258,6 +270,7 @@ export function createWatchScene(
   }
 
   function stopLoop(): void {
+    lastRenderTime = null;
     if (raf !== 0) {
       cancelAnimationFrame(raf);
       raf = 0;
@@ -271,6 +284,11 @@ export function createWatchScene(
     }
     render(performance.now());
     startLoop();
+  }
+
+  function onMotionPreference(): void {
+    reduceMotion = motionPreference.matches;
+    controls.autoRotate = presentation === "showcase" && !reduceMotion;
   }
 
   function onInteractionStart(): void {
@@ -298,9 +316,10 @@ export function createWatchScene(
   observer.observe(canvas);
   controls.addEventListener("start", onInteractionStart);
   document.addEventListener("visibilitychange", onVisibility);
+  motionPreference.addEventListener("change", onMotionPreference);
 
   function rebuild(config: WatchConfig): void {
-    const next = buildWatchModel(config);
+    const next = buildWatchModel(config, presentation);
     if (model) {
       scene.remove(model.root);
       model.dispose();
@@ -312,6 +331,15 @@ export function createWatchScene(
     next.root.updateMatrixWorld(true);
     model = next;
     modelBox = new Box3().setFromObject(next.root);
+    if (presentation === "showcase") {
+      const center = modelBox.getCenter(new Vector3());
+      const half = modelBox.getSize(new Vector3()).multiplyScalar(0.5);
+      const radius = Math.hypot(half.x, half.z);
+      modelBox.min.x = center.x - radius;
+      modelBox.max.x = center.x + radius;
+      modelBox.min.z = center.z - radius;
+      modelBox.max.z = center.z + radius;
+    }
     configKey = JSON.stringify(config);
   }
 
@@ -348,6 +376,7 @@ export function createWatchScene(
     stopLoop();
     observer.disconnect();
     document.removeEventListener("visibilitychange", onVisibility);
+    motionPreference.removeEventListener("change", onMotionPreference);
     controls.removeEventListener("start", onInteractionStart);
     controls.dispose();
     if (model) {

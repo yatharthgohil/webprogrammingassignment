@@ -1,6 +1,8 @@
 import type { Group, Object3D } from "three";
 import type { CameraView, WatchConfig } from "../../shared/watch.js";
 
+export type WatchPresentation = "editor" | "showcase";
+
 export interface WatchModel {
   root: Group;
   hourHand: Object3D;

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { CameraView, WatchConfig } from "../shared/watch.js";
-import type { WatchHandle } from "./watch/types.js";
+import type { WatchHandle, WatchPresentation } from "./watch/types.js";
 import { mountWatch } from "./watch/index.js";
 
 interface WatchViewportProps {
@@ -8,6 +8,7 @@ interface WatchViewportProps {
   view: CameraView;
   viewRevision?: number;
   framing?: "detail" | "full";
+  presentation?: WatchPresentation;
   className?: string;
   style?: CSSProperties;
   ariaLabel: string;
@@ -18,6 +19,7 @@ export function WatchViewport({
   view,
   viewRevision = 0,
   framing = "detail",
+  presentation = "editor",
   className,
   style,
   ariaLabel,
@@ -35,7 +37,7 @@ export function WatchViewport({
       return;
     }
     try {
-      handleRef.current = mountWatch(canvas, initialConfig.current);
+      handleRef.current = mountWatch(canvas, initialConfig.current, presentation);
       setFailure(null);
     } catch {
       handleRef.current = null;
@@ -48,7 +50,7 @@ export function WatchViewport({
       handleRef.current?.dispose();
       handleRef.current = null;
     };
-  }, []);
+  }, [presentation]);
 
   useEffect(() => {
     try {
@@ -60,15 +62,15 @@ export function WatchViewport({
         message: error instanceof Error ? error.message : "The preview could not update. The previous view is still shown.",
       });
     }
-  }, [config]);
+  }, [config, presentation]);
 
   useEffect(() => {
     handleRef.current?.setView(view);
-  }, [view, viewRevision]);
+  }, [view, viewRevision, presentation]);
 
   useEffect(() => {
     handleRef.current?.setFraming(framing);
-  }, [framing]);
+  }, [framing, presentation]);
 
   if (failure?.kind === "startup") {
     return (

@@ -1,10 +1,10 @@
 import {
-  BufferGeometry, CanvasTexture, Color, CylinderGeometry,
+  BufferGeometry, CanvasTexture, Color, CylinderGeometry, Float32BufferAttribute,
   ExtrudeGeometry, Group, Mesh, MeshStandardMaterial, Path, PlaneGeometry,
-  Shape, SphereGeometry, SRGBColorSpace, TorusGeometry,
+  Shape, SphereGeometry, SRGBColorSpace, TorusGeometry, Vector3,
 } from "three";
 import type { WatchConfig } from "../../shared/watch.js";
-import type { WatchModel } from "./types.js";
+import type { WatchModel, WatchPresentation } from "./types.js";
 
 interface Profile {
   x: number;
@@ -60,7 +60,95 @@ function edgePoint(profile: Profile, angle: number, inset: number): [number, num
   return [dx * lo, dy * lo];
 }
 
-export function buildWatchModel(config: WatchConfig): WatchModel {
+function closeStrap(group: Group, side: number, start: number, length: number, z: number): void {
+  const radiusY = start + 9;
+  const radiusZ = 31;
+  const startAngle = Math.asin(start / radiusY);
+  const centerZ = z - radiusZ * Math.cos(startAngle);
+  const maxSegmentLength = 2;
+  group.updateWorldMatrix(true, true);
+
+  for (const child of group.children) {
+    if (!(child instanceof Mesh)) continue;
+    const geometry = child.geometry;
+    const position = geometry.getAttribute("position");
+    const index = geometry.getIndex();
+    const vertices: number[] = [];
+
+    function append(point: Vector3): void {
+      const distance = side * point.y - start;
+      const angle = startAngle + distance / length * (Math.PI - startAngle);
+      const depth = point.z - z;
+      vertices.push(
+        point.x,
+        side * (radiusY + depth) * Math.sin(angle),
+        centerZ + (radiusZ + depth) * Math.cos(angle),
+      );
+    }
+
+    function clipAtY(polygon: Vector3[], boundary: number, keepAbove: boolean): Vector3[] {
+      const clipped: Vector3[] = [];
+      for (let i = 0; i < polygon.length; i++) {
+        const point = polygon[i];
+        const next = polygon[(i + 1) % polygon.length];
+        const inside = keepAbove ? point.y >= boundary : point.y <= boundary;
+        const nextInside = keepAbove ? next.y >= boundary : next.y <= boundary;
+        if (inside) clipped.push(point);
+        if (inside !== nextInside) {
+          clipped.push(point.clone().lerp(next, (boundary - point.y) / (next.y - point.y)));
+        }
+      }
+      return clipped;
+    }
+
+    function appendStrips(a: Vector3, b: Vector3, c: Vector3): void {
+      const minY = Math.min(a.y, b.y, c.y);
+      const maxY = Math.max(a.y, b.y, c.y);
+      if (maxY - minY < 0.000001) {
+        append(a);
+        append(b);
+        append(c);
+        return;
+      }
+      const firstStrip = Math.floor(minY / maxSegmentLength);
+      const lastStrip = Math.ceil(maxY / maxSegmentLength);
+      for (let strip = firstStrip; strip < lastStrip; strip++) {
+        const bottom = strip * maxSegmentLength;
+        const top = (strip + 1) * maxSegmentLength;
+        const polygon = clipAtY(clipAtY([a, b, c], bottom, true), top, false);
+        for (let i = 1; i < polygon.length - 1; i++) {
+          append(polygon[0]);
+          append(polygon[i]);
+          append(polygon[i + 1]);
+        }
+      }
+    }
+
+    const count = index?.count ?? position.count;
+    for (let i = 0; i < count; i += 3) {
+      const a = new Vector3().fromBufferAttribute(position, index?.getX(i) ?? i).applyMatrix4(child.matrixWorld);
+      const b = new Vector3().fromBufferAttribute(position, index?.getX(i + 1) ?? i + 1).applyMatrix4(child.matrixWorld);
+      const c = new Vector3().fromBufferAttribute(position, index?.getX(i + 2) ?? i + 2).applyMatrix4(child.matrixWorld);
+      appendStrips(a, b, c);
+    }
+    geometry.setIndex(null);
+    geometry.setAttribute("position", new Float32BufferAttribute(vertices, 3));
+    geometry.deleteAttribute("normal");
+    geometry.deleteAttribute("uv");
+    geometry.clearGroups();
+    geometry.computeVertexNormals();
+    geometry.computeBoundingBox();
+    geometry.computeBoundingSphere();
+    child.position.set(0, 0, 0);
+    child.rotation.set(0, 0, 0);
+    child.scale.set(1, 1, 1);
+  }
+}
+
+export function buildWatchModel(
+  config: WatchConfig,
+  presentation: WatchPresentation = "editor",
+): WatchModel {
   const root = new Group();
   root.name = "watch-model";
   const geometries = new Set<BufferGeometry>();
@@ -337,20 +425,24 @@ export function buildWatchModel(config: WatchConfig): WatchModel {
     const bar = cylinder(`spring-bar-${side}`, 0.65, strapWidth + 2.7, darkMaterial, 0, side * strapStart, strapZ);
     bar.rotation.set(0, 0, Math.PI / 2);
     const length = side === 1 ? 57 : 69;
+    const strapParts = new Group();
+    strapParts.name = `strap-assembly-${side}`;
+    root.add(strapParts);
     if (config.strap.style === "metal") {
       for (let i = 0; i < Math.ceil(length / 4.5); i++) {
         const y = side * (strapStart + i * 4.5 + 1.7);
         const width = strapWidth - Math.min(i * 0.2, 2.8);
         for (const across of [-1, 1]) {
-          box(`bracelet-outer-${side}-${i}-${across}`, width * 0.28, 4.1, 2.7, strapMaterial, across * width * 0.35, y, strapZ);
+          box(`bracelet-outer-${side}-${i}-${across}`, width * 0.28, 4.1, 2.7, strapMaterial, across * width * 0.35, y, strapZ, strapParts);
         }
-        box(`bracelet-center-${side}-${i}`, width * 0.4, 3.7, 3.2, strapMaterial, 0, y + side * 0.35, strapZ + 0.25);
-        box(`bracelet-center-grain-${side}-${i}`, width * 0.3, 0.14, 0.025, strapDetailMaterial, 0, y, strapZ + 1.88);
+        box(`bracelet-center-${side}-${i}`, width * 0.4, 3.7, 3.2, strapMaterial, 0, y + side * 0.35, strapZ + 0.25, strapParts);
+        box(`bracelet-center-grain-${side}-${i}`, width * 0.3, 0.14, 0.025, strapDetailMaterial, 0, y, strapZ + 1.88, strapParts);
       }
       if (side === 1) {
-        box("bracelet-folding-clasp", strapWidth - 3, 14, 1.2, strapMaterial, 0, side * (strapStart + length - 7), strapZ + 2.2);
-        box("clasp-release", strapWidth - 6, 0.8, 0.18, strapDetailMaterial, 0, side * (strapStart + length - 12), strapZ + 2.9);
+        box("bracelet-folding-clasp", strapWidth - 3, 14, 1.2, strapMaterial, 0, side * (strapStart + length - 7), strapZ + 2.2, strapParts);
+        box("clasp-release", strapWidth - 6, 0.8, 0.18, strapDetailMaterial, 0, side * (strapStart + length - 12), strapZ + 2.9, strapParts);
       }
+      if (presentation === "showcase") closeStrap(strapParts, side, strapStart, length, strapZ);
       continue;
     }
     const strapShape = new Shape();
@@ -369,35 +461,36 @@ export function buildWatchModel(config: WatchConfig): WatchModel {
         strapShape.holes.push(hole);
       }
     }
-    const strap = extrude(`strap-${config.strap.style}-${side}`, strapShape, 2.3, 0.22, strapMaterial, strapZ - 1.15);
+    const strap = extrude(`strap-${config.strap.style}-${side}`, strapShape, 2.3, 0.22, strapMaterial, strapZ - 1.15, strapParts);
     strap.position.y = side * strapStart;
     strap.rotation.z = side === -1 ? Math.PI : 0;
     for (let i = 0; i < 25; i++) {
       const y = side * (strapStart + 2 + i * 2);
       const width = strapWidth - i * 0.1;
       if (config.strap.style === "leather") {
-        for (const across of [-1, 1]) box(`stitch-${side}-${i}-${across}`, 0.2, 0.9, 0.12, stitchMaterial, across * (width / 2 - 1.25), y, strapZ + 1.48);
+        for (const across of [-1, 1]) box(`stitch-${side}-${i}-${across}`, 0.2, 0.9, 0.12, stitchMaterial, across * (width / 2 - 1.25), y, strapZ + 1.48, strapParts);
       } else if (config.strap.style === "rubber" && i % 2 === 0) {
-        box(`rubber-groove-${side}-${i}`, width - 3, 0.65, 0.08, strapDetailMaterial, 0, y, strapZ + 1.43);
+        box(`rubber-groove-${side}-${i}`, width - 3, 0.65, 0.08, strapDetailMaterial, 0, y, strapZ + 1.43, strapParts);
       }
     }
     if (config.strap.style === "fabric") {
       for (let i = 0; i < 65; i++) {
-        box(`fabric-weft-${side}-${i}`, strapWidth - 1.6 - i * 0.04, 0.2, 0.07, strapDetailMaterial, 0, side * (strapStart + 1 + i * 0.8), strapZ + 1.43);
+        box(`fabric-weft-${side}-${i}`, strapWidth - 1.6 - i * 0.04, 0.2, 0.07, strapDetailMaterial, 0, side * (strapStart + 1 + i * 0.8), strapZ + 1.43, strapParts);
       }
       for (let i = 0; i < 15; i++) {
-        box(`fabric-warp-${side}-${i}`, 0.12, length - 7, 0.055, stitchMaterial, (i - 7) * (strapWidth - 4) / 15, side * (strapStart + (length - 7) / 2), strapZ + 1.49);
+        box(`fabric-warp-${side}-${i}`, 0.12, length - 7, 0.055, stitchMaterial, (i - 7) * (strapWidth - 4) / 15, side * (strapStart + (length - 7) / 2), strapZ + 1.49, strapParts);
       }
     }
     if (side === 1) {
       for (const offset of [8, 14]) {
-        box(`strap-keeper-${offset}`, strapWidth + 0.9, 2.2, 0.9, strapDetailMaterial, 0, strapStart + offset, strapZ + 1.9);
+        box(`strap-keeper-${offset}`, strapWidth + 0.9, 2.2, 0.9, strapDetailMaterial, 0, strapStart + offset, strapZ + 1.9, strapParts);
       }
       const buckleProfile: Profile = { x: strapWidth / 2 + 0.8, y: 4.2, corner: 1.5, round: false };
-      const buckle = extrude("strap-buckle", ring(buckleProfile, 0, 1.2), 1.2, 0.2, caseMaterial, strapZ + 0.1);
+      const buckle = extrude("strap-buckle", ring(buckleProfile, 0, 1.2), 1.2, 0.2, caseMaterial, strapZ + 0.1, strapParts);
       buckle.position.y = strapStart + length - 1;
-      box("buckle-tongue", 0.65, 7, 0.7, caseMaterial, 0, strapStart + length - 1.5, strapZ + 1.5);
+      box("buckle-tongue", 0.65, 7, 0.7, caseMaterial, 0, strapStart + length - 1.5, strapZ + 1.5, strapParts);
     }
+    if (presentation === "showcase") closeStrap(strapParts, side, strapStart, length, strapZ);
   }
 
   return {
