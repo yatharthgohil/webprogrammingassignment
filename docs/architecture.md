@@ -1,12 +1,16 @@
 # Watch studio architecture
 
-The studio is a React and TypeScript application. Direct Three.js owns the canvas. Express serves the built application and the designs API. Node's built-in SQLite stores named watch configurations on disk. Authentication is deferred. Development and production bind to loopback by default.
+The studio is a React and TypeScript application. Direct Three.js owns the canvas. Express serves the built application, account sessions, and the designs API. Node's built-in SQLite stores accounts, sessions, and named watch configurations on disk. Development and production bind to loopback by default.
 
 ## One watch configuration
 
 `shared/watch.ts` owns the option catalog, dimension bounds, Zod schema, inferred WatchConfig type, and defaultWatch function. Each design stores its schema version and full configuration. UI controls and geometry read the same configuration. Camera position, selected step, dialogs, and dirty state stay in the client.
 
 `shared/design.ts` owns SavedDesign, DesignInput, validation, API errors, and the Designs client interface. Use conventional POST for creation and PUT for updates. Do not implement revision protocols or automatic retries for this local first release. Saved records have id, name, config, createdAt, and updatedAt. The browser must retain edits after a save error.
+
+`shared/auth.ts` owns registration, login, public user, and session schemas. Account entry returns to the requested studio or saved-designs route. The server requires a valid cookie session for every design operation and filters all queries by that account's identity. Legacy designs with no owner stay preserved and private. Password hashes and session tokens never appear in public user records.
+
+Watch presentation is separate from saved configuration. Editor mode keeps open straps, fixed 10:10 hands, and canonical camera views. Landing showcase mode bends the strap geometry into a wrist loop and automatically orbits the watch. Reduced motion disables automatic rotation, and hidden documents pause rendering.
 
 ## Ownership
 
@@ -27,7 +31,7 @@ The synthesis simplifies persistence and requires field issues for invalid API i
 
 ## Definition of done
 
-The production build succeeds. The running application supports creating a watch without login, orbiting it, changing every offered case and strap style, changing dial appearance and dimensions, revisiting guided steps, saving, reloading, reopening, updating, fullscreen viewing, and deleting. A real HTTP and SQLite smoke test proves durable CRUD and input rejection. Geometry is genuine 3D, and UI save failures keep the draft. No test matrix that duplicates the implementation is required.
+The production build succeeds. Visitors can sign up, log in, log out, and return to their private studio. The running application supports orbiting a watch, changing every offered case and strap style, changing dial appearance and dimensions, revisiting guided steps, saving, reloading, reopening, updating, fullscreen viewing, and deleting. Real HTTP and SQLite checks prove durable CRUD, account isolation, session persistence, and input rejection. Geometry is genuine 3D, and UI save failures keep the draft. No test matrix that duplicates the implementation is required.
 
 ## Throughput checkpoint
 

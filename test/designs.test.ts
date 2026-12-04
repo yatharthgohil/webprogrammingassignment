@@ -4,46 +4,20 @@ import type { Server } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import type { Express } from "express";
-import { z } from "zod";
 import { createApp } from "../server/app.js";
-import { openDesigns, type DesignsStore } from "../server/designs.js";
+import { openAuth } from "../server/auth.js";
+import { openDatabase } from "../server/db.js";
+import { openDesigns, type OwnedDesigns } from "../server/designs.js";
 import { savedDesignSchema, type SavedDesign } from "../shared/design.js";
 import { defaultWatch, type WatchConfig } from "../shared/watch.js";
-
-const errorBodySchema = z.object({
-  message: z.string(),
-  issues: z.array(z.object({ path: z.string(), message: z.string() })),
-});
-
-type ErrorBody = z.infer<typeof errorBodySchema>;
-
-async function listen(
-  app: Express,
-): Promise<{ server: Server; baseUrl: string }> {
-  const server = app.listen(0, "127.0.0.1");
-  await new Promise<void>((resolve, reject) => {
-    server.once("listening", () => resolve());
-    server.once("error", reject);
-  });
-  const address = server.address();
-  if (address === null || typeof address === "string") {
-    throw new Error("expected a TCP port");
-  }
-  return { server, baseUrl: `http://127.0.0.1:${address.port}` };
-}
-
-async function closeServer(server: Server): Promise<void> {
-  await new Promise<void>((resolve, reject) => {
-    server.close((error) => {
-      if (error !== undefined) {
-        reject(error);
-      } else {
-        resolve();
-      }
-    });
-  });
-}
+import {
+  closeServer,
+  jsonHeaders,
+  listen,
+  readError,
+  signUp,
+} from "./helpers.js";
+import type { DatabaseSync } from "node:sqlite";
 
 async function readDesign(response: Response): Promise<SavedDesign> {
   const body: unknown = await response.json();
@@ -56,40 +30,53 @@ async function readDesign(response: Response): Promise<SavedDesign> {
   return parsed.data;
 }
 
-async function readError(response: Response): Promise<ErrorBody> {
-  const body: unknown = await response.json();
-  const parsed = errorBodySchema.safeParse(body);
-  if (!parsed.success) {
-    throw new Error(`error body failed schema: ${JSON.stringify(body)}`);
-  }
-  return parsed.data;
+interface Stack {
+  db: DatabaseSync;
+  designs: OwnedDesigns;
+}
+
+function openStack(dbPath: string): Stack {
+  const db = openDatabase({ filename: dbPath });
+  return { db, designs: openDesigns({ db }) };
 }
 
 test("design CRUD persists across a disk reopen", async () => {
   const dir = mkdtempSync(join(tmpdir(), "watch-studio-"));
   const dbPath = join(dir, "nested", "studio.sqlite");
-  let designs: DesignsStore | undefined;
+  let stack: Stack | undefined;
   let server: Server | undefined;
   try {
-    designs = openDesigns({ filename: dbPath });
-    const first = await listen(createApp({ designs }));
+    stack = openStack(dbPath);
+    const auth = openAuth({ db: stack.db });
+    const first = await listen(
+      createApp({ designs: stack.designs, auth }),
+    );
     server = first.server;
+
+    const account = await signUp(first.baseUrl, {
+      name: "Ada Lovelace",
+      username: "ada_builder",
+      password: "engine-room-9",
+    });
 
     const createResponse = await fetch(`${first.baseUrl}/api/designs`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: jsonHeaders(account.cookie),
       body: JSON.stringify({ name: "Field Tester", config: defaultWatch() }),
     });
     assert.equal(createResponse.status, 201);
     const created = await readDesign(createResponse);
     assert.equal(created.name, "Field Tester");
 
-    const listResponse = await fetch(`${first.baseUrl}/api/designs`);
+    const listResponse = await fetch(`${first.baseUrl}/api/designs`, {
+      headers: { cookie: account.cookie },
+    });
     assert.equal(listResponse.status, 200);
     assert.deepEqual(await listResponse.json(), [created]);
 
     const getResponse = await fetch(
       `${first.baseUrl}/api/designs/${created.id}`,
+      { headers: { cookie: account.cookie } },
     );
     assert.equal(getResponse.status, 200);
     assert.deepEqual(await readDesign(getResponse), created);
@@ -102,7 +89,7 @@ test("design CRUD persists across a disk reopen", async () => {
       `${first.baseUrl}/api/designs/${created.id}`,
       {
         method: "PUT",
-        headers: { "content-type": "application/json" },
+        headers: jsonHeaders(account.cookie),
         body: JSON.stringify({ name: "Field Tester Mk2", config: nextConfig }),
       },
     );
@@ -114,25 +101,32 @@ test("design CRUD persists across a disk reopen", async () => {
 
     await closeServer(server);
     server = undefined;
-    designs.close();
-    designs = undefined;
+    stack.db.close();
 
-    designs = openDesigns({ filename: dbPath });
-    const second = await listen(createApp({ designs }));
+    stack = openStack(dbPath);
+    const second = await listen(
+      createApp({
+        designs: stack.designs,
+        auth: openAuth({ db: stack.db }),
+      }),
+    );
     server = second.server;
 
-    const reopenListResponse = await fetch(`${second.baseUrl}/api/designs`);
+    const reopenListResponse = await fetch(`${second.baseUrl}/api/designs`, {
+      headers: { cookie: account.cookie },
+    });
     assert.equal(reopenListResponse.status, 200);
     assert.deepEqual(await reopenListResponse.json(), [updated]);
 
     const deleteResponse = await fetch(
       `${second.baseUrl}/api/designs/${created.id}`,
-      { method: "DELETE" },
+      { method: "DELETE", headers: { cookie: account.cookie } },
     );
     assert.equal(deleteResponse.status, 204);
 
     const missingGet = await fetch(
       `${second.baseUrl}/api/designs/${created.id}`,
+      { headers: { cookie: account.cookie } },
     );
     assert.equal(missingGet.status, 404);
     const missingBody = await readError(missingGet);
@@ -140,19 +134,21 @@ test("design CRUD persists across a disk reopen", async () => {
 
     const deleteAgain = await fetch(
       `${second.baseUrl}/api/designs/${created.id}`,
-      { method: "DELETE" },
+      { method: "DELETE", headers: { cookie: account.cookie } },
     );
     assert.equal(deleteAgain.status, 204);
 
-    const emptyList = await fetch(`${second.baseUrl}/api/designs`);
+    const emptyList = await fetch(`${second.baseUrl}/api/designs`, {
+      headers: { cookie: account.cookie },
+    });
     assert.equal(emptyList.status, 200);
     assert.deepEqual(await emptyList.json(), []);
   } finally {
     if (server !== undefined) {
       await closeServer(server);
     }
-    if (designs !== undefined) {
-      designs.close();
+    if (stack !== undefined) {
+      stack.db.close();
     }
     rmSync(dir, { recursive: true, force: true });
   }
@@ -166,17 +162,33 @@ test("rejects invalid input and serves only the client directory", async () => {
     join(clientDir, "index.html"),
     "<!doctype html><title>Watch Studio</title>",
   );
-  let designs: DesignsStore | undefined;
+  let stack: Stack | undefined;
   let server: Server | undefined;
   try {
-    designs = openDesigns({ filename: join(dir, "studio.sqlite") });
-    const live = await listen(createApp({ designs, clientDir }));
+    stack = openStack(join(dir, "studio.sqlite"));
+    const live = await listen(
+      createApp({
+        designs: stack.designs,
+        auth: openAuth({ db: stack.db }),
+        clientDir,
+      }),
+    );
     server = live.server;
     const base = live.baseUrl;
 
+    const account = await signUp(base, {
+      name: "Grace Hopper",
+      username: "grace_ops",
+      password: "compiler-42",
+    });
+
+    const signedOut = await fetch(`${base}/api/designs`);
+    assert.equal(signedOut.status, 401);
+    await readError(signedOut);
+
     const badName = await fetch(`${base}/api/designs`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: jsonHeaders(account.cookie),
       body: JSON.stringify({ name: "   ", config: defaultWatch() }),
     });
     assert.equal(badName.status, 400);
@@ -185,7 +197,7 @@ test("rejects invalid input and serves only the client directory", async () => {
 
     const extraField = await fetch(`${base}/api/designs`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: jsonHeaders(account.cookie),
       body: JSON.stringify({
         name: "Extra",
         config: { ...defaultWatch(), colorway: "blue" },
@@ -199,7 +211,7 @@ test("rejects invalid input and serves only the client directory", async () => {
 
     const malformed = await fetch(`${base}/api/designs`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: jsonHeaders(account.cookie),
       body: "{not json",
     });
     assert.equal(malformed.status, 400);
@@ -208,13 +220,15 @@ test("rejects invalid input and serves only the client directory", async () => {
 
     const oversized = await fetch(`${base}/api/designs`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: jsonHeaders(account.cookie),
       body: "x".repeat(40_000),
     });
     assert.equal(oversized.status, 413);
     await readError(oversized);
 
-    const badId = await fetch(`${base}/api/designs/not-a-uuid`);
+    const badId = await fetch(`${base}/api/designs/not-a-uuid`, {
+      headers: { cookie: account.cookie },
+    });
     assert.equal(badId.status, 400);
     const badIdBody = await readError(badId);
     assert.ok(badIdBody.issues.some((issue) => issue.path === "id"));
@@ -222,13 +236,15 @@ test("rejects invalid input and serves only the client directory", async () => {
     const absentId = "00000000-0000-4000-8000-000000000000";
     const putAbsent = await fetch(`${base}/api/designs/${absentId}`, {
       method: "PUT",
-      headers: { "content-type": "application/json" },
+      headers: jsonHeaders(account.cookie),
       body: JSON.stringify({ name: "Ghost", config: defaultWatch() }),
     });
     assert.equal(putAbsent.status, 404);
     await readError(putAbsent);
 
-    const afterPutList = await fetch(`${base}/api/designs`);
+    const afterPutList = await fetch(`${base}/api/designs`, {
+      headers: { cookie: account.cookie },
+    });
     assert.equal(afterPutList.status, 200);
     assert.deepEqual(await afterPutList.json(), []);
 
@@ -250,6 +266,12 @@ test("rejects invalid input and serves only the client directory", async () => {
     const spaDetail = await fetch(`${base}/studio/${absentId}`);
     assert.equal(spaDetail.status, 200);
 
+    const spaLogin = await fetch(`${base}/login`);
+    assert.equal(spaLogin.status, 200);
+
+    const spaSignup = await fetch(`${base}/signup`);
+    assert.equal(spaSignup.status, 200);
+
     for (const privatePath of [
       "/package.json",
       "/server/main.ts",
@@ -263,8 +285,8 @@ test("rejects invalid input and serves only the client directory", async () => {
     if (server !== undefined) {
       await closeServer(server);
     }
-    if (designs !== undefined) {
-      designs.close();
+    if (stack !== undefined) {
+      stack.db.close();
     }
     rmSync(dir, { recursive: true, force: true });
   }

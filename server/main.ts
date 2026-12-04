@@ -1,6 +1,8 @@
 import { resolve } from "node:path";
 import { createApp } from "./app.js";
 import { openDesigns } from "./designs.js";
+import { openAuth } from "./auth.js";
+import { openDatabase } from "./db.js";
 
 function parsePort(raw: string | undefined): number {
   if (raw === undefined) {
@@ -18,14 +20,16 @@ const port = parsePort(process.env.PORT);
 const dbFilename = process.env.STUDIO_DB_PATH ?? resolve("data/studio.sqlite");
 const clientDir = resolve("dist/client");
 
-const designs = openDesigns({ filename: dbFilename });
-const app = createApp({ designs, clientDir });
+const db = openDatabase({ filename: dbFilename });
+const designs = openDesigns({ db });
+const auth = openAuth({ db });
+const app = createApp({ designs, auth, clientDir, origin: process.env.STUDIO_ORIGIN });
 const server = app.listen(port, host, () => {
   console.log(`Watch studio listening on http://${host}:${port}`);
 });
 
 server.on("error", (error) => {
-  designs.close();
+  db.close();
   console.error(error.message);
   process.exit(1);
 });
@@ -38,7 +42,7 @@ function shutdown(): void {
   }
   shuttingDown = true;
   server.close(() => {
-    designs.close();
+    db.close();
     process.exit(0);
   });
 }

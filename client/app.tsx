@@ -1,15 +1,53 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DesignsPage } from "./designs-page";
+import type { User } from "../shared/auth.js";
+import { AccountMenu } from "./account-menu";
+import { auth } from "./auth";
+import { AuthPage } from "./auth-page";
 import { Landing } from "./landing";
-import { currentRoute, pushRoute, type Route } from "./router";
+import { currentRoute, pushRoute, replaceRoute, type Route } from "./router";
 import { Studio } from "./studio";
+
+type SessionState =
+  | { status: "loading" }
+  | { status: "ready"; user: User | null }
+  | { status: "error"; message: string };
 
 export function App() {
   const [route, setRoute] = useState<Route>(currentRoute);
+  const [session, setSession] = useState<SessionState>({ status: "loading" });
+  const sessionRevision = useRef(0);
   const dirtyRef = useRef(false);
   const savingRef = useRef(false);
   const routeRef = useRef(route);
   routeRef.current = route;
+
+  const checkSession = useCallback(async () => {
+    const revision = ++sessionRevision.current;
+    setSession({ status: "loading" });
+    try {
+      const user = await auth.session();
+      if (revision === sessionRevision.current) setSession({ status: "ready", user });
+    } catch (error: unknown) {
+      if (revision === sessionRevision.current) {
+        setSession({ status: "error", message: error instanceof Error ? error.message : "Could not reach your account. Please try again." });
+      }
+    }
+  }, []);
+
+  useEffect(() => { void checkSession(); }, [checkSession]);
+
+  useEffect(() => {
+    if (session.status !== "ready") return;
+    if (session.user === null && (route.kind === "studio" || route.kind === "designs")) {
+      const next: Route = { kind: "login", next: route };
+      replaceRoute(next);
+      setRoute(next);
+    } else if (session.user !== null && (route.kind === "login" || route.kind === "signup")) {
+      replaceRoute(route.next);
+      setRoute(route.next);
+    }
+  }, [route, session]);
 
   const setClean = useCallback(() => {
     dirtyRef.current = false;
@@ -90,6 +128,37 @@ export function App() {
     };
   }, [confirmLeaveStudio, setClean]);
 
+  const completeAuthentication = useCallback((user: User) => {
+    sessionRevision.current++;
+    setSession({ status: "ready", user });
+  }, []);
+
+  const logout = useCallback(async () => {
+    if (routeRef.current.kind === "studio" && !confirmLeaveStudio()) return;
+    await auth.logout();
+    sessionRevision.current++;
+    setClean();
+    setSession({ status: "ready", user: null });
+    replaceRoute({ kind: "landing" });
+    setRoute({ kind: "landing" });
+  }, [confirmLeaveStudio, setClean]);
+
+  const user = session.status === "ready" ? session.user : null;
+  const account = user === null ? null : <AccountMenu user={user} onLogout={logout} />;
+
+  if (route.kind === "login" || route.kind === "signup") {
+    return <AuthPage key={route.kind} route={route} onNavigate={navigate} onAuthenticated={completeAuthentication} />;
+  }
+
+  if ((route.kind === "studio" || route.kind === "designs") && user === null) {
+    return <main className="studio-status" aria-live="polite">
+      <h1>{session.status === "error" ? "Your studio is here." : "Opening your studio…"}</h1>
+      <p>{session.status === "error" ? session.message : "Checking your account."}</p>
+      {session.status === "error" ? <button className="btn btn--primary" type="button" onClick={() => { void checkSession(); }}>Try again</button> : null}
+      <a href="/" onClick={event => { event.preventDefault(); navigate({ kind: "landing" }); }}>Back to home</a>
+    </main>;
+  }
+
   if (route.kind === "studio") {
     return (
       <Studio
@@ -98,13 +167,14 @@ export function App() {
         onDirtyChange={handleDirtyChange}
         onSavingChange={handleSavingChange}
         onRouteChange={handleRouteChange}
+        account={account}
       />
     );
   }
 
-  if (route.kind === "designs") {
-    return <DesignsPage onNavigate={navigate} />;
+  if (route.kind === "designs" && user !== null) {
+    return <DesignsPage onNavigate={navigate} account={account} user={user} />;
   }
 
-  return <Landing onNavigate={navigate} />;
+  return <Landing onNavigate={navigate} account={account} signedIn={user !== null} />;
 }

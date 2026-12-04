@@ -289,6 +289,11 @@ export function createWatchScene(
   function onMotionPreference(): void {
     reduceMotion = motionPreference.matches;
     controls.autoRotate = presentation === "showcase" && !reduceMotion;
+    if (reduceMotion) {
+      controls.enableDamping = false;
+      controls.update(0);
+      controls.enableDamping = true;
+    }
   }
 
   function onInteractionStart(): void {

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { ApiError } from "../shared/design.js";
+import type { ReactNode } from "react";
 import { movements, straps, type WatchConfig } from "../shared/watch.js";
 import { createDraft, draftReducer, isDirty } from "./draft";
 import { designs } from "./designs";
@@ -19,12 +20,14 @@ export function Studio({
   onDirtyChange,
   onSavingChange,
   onRouteChange,
+  account,
 }: {
   route: Extract<Route, { kind: "studio" }>;
   onNavigate: (route: Route) => void;
   onDirtyChange: (dirty: boolean) => void;
   onSavingChange: (saving: boolean) => void;
   onRouteChange: (route: Route) => void;
+  account: ReactNode;
 }) {
   const [draft, dispatch] = useReducer(draftReducer, undefined, createDraft);
   const [step, setStep] = useState<StudioStep>("movement");
@@ -227,6 +230,7 @@ export function Studio({
           >
             {draft.saveState === "saving" ? "Saving…" : "Save"}
           </button>
+          {account}
         </div>
       </header>
 

@@ -1,19 +1,29 @@
 ﻿import { ArrowRight } from "lucide-react";
 import { defaultWatch } from "../shared/watch.js";
+import type { ReactNode } from "react";
 import type { Route } from "./router";
 import { WatchViewport } from "./viewport";
 
-export function Landing({ onNavigate }: { onNavigate: (route: Route) => void }) {
+export function Landing({ onNavigate, account, signedIn }: {
+  onNavigate: (route: Route) => void;
+  account: ReactNode;
+  signedIn: boolean;
+}) {
   const config = defaultWatch();
 
   return (
     <main className="landing">
       <header className="landing__nav">
         <a className="landing__brand" href="/">Yatharth&apos;s Watch Studio</a>
-        <a href="/designs" onClick={(event) => {
+        <div className="landing__links">
+        {signedIn ? <a href="/designs" onClick={(event) => {
           event.preventDefault();
           onNavigate({ kind: "designs" });
-        }}>Saved designs</a>
+        }}>Saved designs</a> : <a href="/login" onClick={event => {
+          event.preventDefault(); onNavigate({ kind: "login", next: { kind: "designs" } });
+        }}>Log in</a>}
+        {account}
+        </div>
       </header>
       <div className="landing__copy">
         <h1>A watch.<br /><span>Entirely yours.</span></h1>
@@ -22,7 +32,7 @@ export function Landing({ onNavigate }: { onNavigate: (route: Route) => void }) 
         </p>
         <div className="landing__actions">
           <button type="button" className="btn btn--primary" onClick={() => {
-            onNavigate({ kind: "studio", id: null });
+            onNavigate(signedIn ? { kind: "studio", id: null } : { kind: "signup", next: { kind: "studio", id: null } });
           }}>
             Create a watch <ArrowRight size={18} aria-hidden="true" />
           </button>
@@ -30,8 +40,8 @@ export function Landing({ onNavigate }: { onNavigate: (route: Route) => void }) 
         <p className="landing__note">A concept studio for the watch you have in mind.</p>
       </div>
       <div className="landing__stage">
-        <WatchViewport config={config} view="three-quarter" className="landing__canvas"
-          ariaLabel="Default watch preview in three-quarter view" />
+        <WatchViewport config={config} view="three-quarter" framing="full" presentation="showcase" className="landing__canvas"
+          ariaLabel="Slowly rotating watch with a closed strap. Drag to explore." />
       </div>
       <footer className="landing__footer">
         <span>Choose. Refine. Make it yours.</span>

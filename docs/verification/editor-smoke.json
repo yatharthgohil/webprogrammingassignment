@@ -1,6 +1,6 @@
 {
   "passed": [
-    "Landing opens a real WebGL editor",
+    "Landing signup opens a real WebGL editor",
     "Corner title edits inline; Enter finishes and Escape restores the name",
     "Every case and strap family, dimensions, dial, hands and crown update",
     "Hands stay at 10:10 when the clock advances",
@@ -10,6 +10,9 @@
     "Fullscreen and desktop resize fit",
     "Pending save navigation can be canceled or explicitly left without stale redirection",
     "A real canvas texture failure keeps the editor and previous preview, then recovers",
+    "Logout clears the session; direct studio access asks for login and returns to the editor",
+    "Login opens the private account gallery, with a New watch card and username",
+    "Closed landing watch rotates automatically, stops for reduced motion, and account forms fit narrow screens",
     "Library reload, reopen and confirmed delete work with no runtime or HTTP errors"
   ],
   "errors": [],

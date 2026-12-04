@@ -12,7 +12,7 @@ Watch enthusiasts and people exploring watch design, using a desktop browser.
 
 ## Product Purpose
 
-Create personal watch concepts by combining movements, cases, dials, hands, crowns, lugs, and straps. Inspect the result in a rotatable 3D view, then save, reopen, edit, and delete named designs.
+Create personal watch concepts by combining movements, cases, dials, hands, crowns, lugs, and straps. Inspect the result in a rotatable 3D view, then save, reopen, edit, and delete named designs. Each account has a gallery of its watches, with a New watch card that opens the editor.
 
 ## Operating Context
 
@@ -20,7 +20,7 @@ University submission and portfolio project, intended for future personal watch 
 
 ## Capabilities and Constraints
 
-Procedural concept models, live customization, camera presets, fullscreen review, and durable local CRUD work today. Desktop web is the target. Login and Supabase Google OAuth are deferred. Parts pricing, uploaded logos, engraving, and detailed named movements are future scope. Preserve saved configurations and existing controls.
+Procedural concept models, live customization, camera presets, fullscreen review, and durable local CRUD work today. Desktop web is the target. Username and password accounts gate the studio and keep saved designs private. The public landing watch wears a closed strap and rotates slowly, respecting reduced motion. Supabase Google OAuth, parts pricing, uploaded logos, engraving, and detailed named movements are future scope. Preserve saved configurations and existing controls.
 
 ## Brand Commitments
 
