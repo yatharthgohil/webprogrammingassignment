@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { WatchConfig } from "../shared/watch.js";
+import { presentationHandRotations } from "./watch/clock.js";
 
 export function DesignThumbnail({
   config,
@@ -111,7 +112,7 @@ export function DesignThumbnail({
         stroke={handColor}
         strokeWidth="2.4"
         strokeLinecap="round"
-        transform="rotate(30 36 36)"
+        transform={`rotate(${-presentationHandRotations.hour * 180 / Math.PI} 36 36)`}
       />
       <line
         x1="36"
@@ -121,7 +122,7 @@ export function DesignThumbnail({
         stroke={handColor}
         strokeWidth="1.8"
         strokeLinecap="round"
-        transform="rotate(-60 36 36)"
+        transform={`rotate(${-presentationHandRotations.minute * 180 / Math.PI} 36 36)`}
       />
       <line
         x1="36"
@@ -131,7 +132,7 @@ export function DesignThumbnail({
         stroke={config.hands.secondsColor}
         strokeWidth="1"
         strokeLinecap="round"
-        transform="rotate(120 36 36)"
+        transform={`rotate(${-presentationHandRotations.second * 180 / Math.PI} 36 36)`}
       />
       <circle cx="36" cy="36" r="2" fill={handColor} />
       <rect x="62" y="33" width="6" height="6" rx="1.5" fill={caseColor} />

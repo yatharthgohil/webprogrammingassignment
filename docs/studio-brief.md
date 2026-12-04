@@ -8,7 +8,7 @@ Build a desktop watch concept editor for a university submission and a lasting p
 - A genuine rotatable 3D watch with free original geometry and stylized materials. Live changes to parts, colors, proportions, and movements. Avoid paid assets and external model dependencies.
 - Guided assembly with freely revisitable steps for movement, case and bezel, dial and hands, crown and lugs, strap, and review.
 - Round, cushion, and rectangular cases. Smooth, fluted, and dive bezels. Leather, rubber, fabric, and metal bracelets. Baton, Arabic, Roman, and minimal dial markers. Several hand and crown styles.
-- Quartz, automatic, and manual movements. Tick or sweep the seconds hand. Include date and day-date when practical. Chronographs are optional and must visibly work if offered.
+- Quartz, automatic, and manual movements. Keep tick/sweep as a saved movement style; the design preview holds all hands at 10:10:30. Include date and day-date when practical. Chronographs are optional and must visibly work if offered.
 - Restrained advanced controls for case diameter and thickness, lug dimensions, material finishes, dial colors, and strap colors. Keep reasonable dimensions and allow broad combinations.
 - Create, read, update, and delete saved designs in a real local database. Name designs, reopen them, and view a finished design fullscreen. A database-backed single-user studio is acceptable until authentication arrives.
 - Prepare for future account ownership, but do not implement OAuth, deploy Supabase, or require credentials now.

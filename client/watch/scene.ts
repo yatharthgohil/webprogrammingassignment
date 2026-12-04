@@ -13,7 +13,7 @@ import {
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import type { CameraView, WatchConfig } from "../../shared/watch.js";
-import { handRotations } from "./clock.js";
+import { presentationHandRotations } from "./clock.js";
 import { buildWatchModel } from "./geometry.js";
 import type { WatchModel } from "./types.js";
 
@@ -109,7 +109,6 @@ export function createWatchScene(
   let model: WatchModel | null = null;
   let modelBox = new Box3();
   let configKey = "";
-  let secondsMode: WatchConfig["movement"]["seconds"] = initial.movement.seconds;
   let currentView: CameraView = "three-quarter";
   let framing: "detail" | "full" = "detail";
   let autoFrame = true;
@@ -192,6 +191,9 @@ export function createWatchScene(
   }
 
   function frameView(view: CameraView, immediate: boolean): void {
+    controls.enableDamping = false;
+    controls.update();
+    controls.enableDamping = true;
     currentView = view;
     const framing = framingFor(view);
     applyBounds(framing.distance);
@@ -213,16 +215,6 @@ export function createWatchScene(
     controls.enabled = false;
   }
 
-  function drawHands(): void {
-    if (!model) return;
-    const now = new Date();
-    const rotations = handRotations(now, secondsMode);
-    model.hourHand.rotation.z = rotations.hour;
-    model.minuteHand.rotation.z = rotations.minute;
-    model.secondHand.rotation.z = rotations.second;
-    model.updateCalendar(now);
-  }
-
   function applyTween(now: number): void {
     if (!tween) return;
     const progress = Math.min(1, (now - tween.start) / TWEEN_MS);
@@ -233,6 +225,8 @@ export function createWatchScene(
     controls.target.lerpVectors(tween.fromTarget, tween.toTarget, eased);
     camera.lookAt(controls.target);
     if (progress >= 1) {
+      camera.position.copy(tween.toPosition);
+      controls.target.copy(tween.toTarget);
       tween = null;
       controls.enabled = true;
       controls.update();
@@ -243,7 +237,7 @@ export function createWatchScene(
     if (width === 0 || height === 0) return;
     if (tween) applyTween(now);
     else controls.update();
-    drawHands();
+    model?.updateCalendar(new Date());
     renderer.render(scene, camera);
   }
 
@@ -312,12 +306,13 @@ export function createWatchScene(
       model.dispose();
     }
     scene.add(next.root);
-    next.root.rotation.z = -0.28;
+    next.hourHand.rotation.z = presentationHandRotations.hour;
+    next.minuteHand.rotation.z = presentationHandRotations.minute;
+    next.secondHand.rotation.z = presentationHandRotations.second;
     next.root.updateMatrixWorld(true);
     model = next;
     modelBox = new Box3().setFromObject(next.root);
     configKey = JSON.stringify(config);
-    secondsMode = config.movement.seconds;
   }
 
   function update(config: WatchConfig): void {

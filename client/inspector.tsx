@@ -189,7 +189,7 @@ function StepControls({
             columns="cards"
           />
           <ChoiceGroup
-            legend="Seconds motion"
+            legend="Seconds style"
             options={secondsOptions}
             value={config.movement.seconds}
             onChange={(seconds) => {
@@ -203,6 +203,7 @@ function StepControls({
                 ? "Automatic winds from wrist motion while worn."
                 : "Manual wind needs a daily turn of the crown."}
           </p>
+          <p className="step-message">The preview stays at 10:10.</p>
         </>
       );
     case "case":

@@ -44,7 +44,7 @@ The persistence smoke test uses a temporary database. Do not point checks at you
 
 - `shared/watch.ts` defines the watch catalog, configuration schema, dimensions, and defaults.
 - `shared/design.ts` defines saved designs and the persistence interface.
-- `client/watch/` owns generated geometry, rendering, cameras, and hand animation.
+- `client/watch/` owns generated geometry, rendering, cameras, and the fixed 10:10 hand presentation.
 - Other `client/` files own the editor, navigation, and API client.
 - `server/` owns HTTP routes and SQLite persistence.
 

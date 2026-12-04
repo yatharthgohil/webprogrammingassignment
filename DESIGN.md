@@ -180,7 +180,7 @@ All six assembly steps remain directly revisitable in the inspector. A 3?2 group
 
 ### Watch stage and camera dock
 
-Detail is the default framing and enlarges the case and dial. Full watch reveals the strap. A lower-left dock, clear of the watch center, provides three-quarter, front, side, back, and fullscreen controls. The framing switch sits at the stage's upper right. The drag/zoom hint sits directly above the dock on an opaque stage-colored surface. Neither the hint nor dock is centered across the watch. Fullscreen preserves the camera controls and exposes a Close action.
+Hands hold a fixed 10:10 pose, with the seconds hand at 30 seconds, in the 3D model and saved thumbnails. Front is upright; three-quarter uses an oblique camera without permanently rotating the model. Clicking a preset again resets a manually dragged view. Detail is the default framing and enlarges the case and dial. Full watch reveals the strap. A lower-left dock, clear of the watch center, provides three-quarter, front, side, back, and fullscreen controls. The framing switch sits at the stage's upper right. The drag/zoom hint sits directly above the dock on an opaque stage-colored surface. Neither the hint nor dock is centered across the watch. Fullscreen preserves the camera controls and exposes a Close action.
 
 Selection transitions take 160ms; inspector entry takes 240ms; camera movement takes 620ms. Reduced-motion preferences disable authored CSS transitions/animations and camera tweening.
 

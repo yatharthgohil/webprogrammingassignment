@@ -32,6 +32,7 @@ export function Stage({
   onToggleFullscreen: (next: boolean) => void;
 }) {
   const [view, setView] = useState<CameraView>("three-quarter");
+  const [viewRevision, setViewRevision] = useState(0);
   const [framing, setFraming] = useState<"detail" | "full">("detail");
   const closeRef = useRef<HTMLButtonElement | null>(null);
   const nameBeforeEdit = useRef(name);
@@ -99,6 +100,7 @@ export function Stage({
       <WatchViewport
         config={config}
         view={view}
+        viewRevision={viewRevision}
         framing={framing}
         className="stage__canvas"
         ariaLabel={`${title}. ${subtitle}`}
@@ -112,6 +114,7 @@ export function Stage({
             aria-pressed={view === entry.value}
             onClick={() => {
               setView(entry.value);
+              setViewRevision((revision) => revision + 1);
             }}
           >
             {entry.label}

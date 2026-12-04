@@ -6,6 +6,7 @@ import { mountWatch } from "./watch/index.js";
 interface WatchViewportProps {
   config: WatchConfig;
   view: CameraView;
+  viewRevision?: number;
   framing?: "detail" | "full";
   className?: string;
   style?: CSSProperties;
@@ -15,6 +16,7 @@ interface WatchViewportProps {
 export function WatchViewport({
   config,
   view,
+  viewRevision = 0,
   framing = "detail",
   className,
   style,
@@ -62,7 +64,7 @@ export function WatchViewport({
 
   useEffect(() => {
     handleRef.current?.setView(view);
-  }, [view]);
+  }, [view, viewRevision]);
 
   useEffect(() => {
     handleRef.current?.setFraming(framing);

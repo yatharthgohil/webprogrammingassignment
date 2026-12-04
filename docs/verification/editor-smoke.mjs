@@ -99,6 +99,10 @@ try {
   record('Every case and strap family, dimensions, dial, hands and crown update');
   const cameras = page.getByRole('group', { name: 'Camera views' });
   await cameras.getByRole('button', { name: 'Front', exact: true }).click();
+  const fixedHandsImage = createHash('sha256').update(await canvas.screenshot()).digest('hex');
+  await page.clock.setFixedTime(new Date('2026-12-03T22:48:59.900'));
+  assert.equal(createHash('sha256').update(await canvas.screenshot()).digest('hex'), fixedHandsImage);
+  record('Hands stay at 10:10 when the clock advances');
   await cameras.getByRole('button', { name: '3/4', exact: true }).click();
   const detailImage = createHash('sha256').update(await canvas.screenshot()).digest('hex');
   const framing = page.getByRole('group', { name: 'Watch framing' });
@@ -107,10 +111,11 @@ try {
   await framing.getByRole('button', { name: 'Detail', exact: true }).click();
   assert.equal(createHash('sha256').update(await canvas.screenshot()).digest('hex'), detailImage);
   record('Detail and full-watch framing differ and return to the same view');
-  for (const name of ['Front', 'Side', 'Back', '3/4']) {
+  for (const name of ['Front', 'Side', 'Back', '3/4', 'Front']) {
     await cameras.getByRole('button', { name, exact: true }).click();
     await canvas.screenshot({ path: '.audit/view-' + name.replace('/', '-') + '.png' });
   }
+  const frontImage = createHash('sha256').update(await canvas.screenshot()).digest('hex');
   const box = await canvas.boundingBox();
   assert.ok(box);
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
@@ -118,7 +123,9 @@ try {
   await page.mouse.move(box.x + box.width / 2 + 130, box.y + box.height / 2 + 40, { steps: 12 });
   await page.mouse.up();
   await page.mouse.wheel(0, -250);
-  record('Orbit, zoom and all four camera views operate');
+  await cameras.getByRole('button', { name: 'Front', exact: true }).click();
+  assert.equal(createHash('sha256').update(await canvas.screenshot()).digest('hex'), frontImage);
+  record('Orbit, zoom and all presets work; repeated Front resets the dragged view');
   await page.getByRole('textbox', { name: 'Design name', exact: true }).fill('Browser smoke watch');
   await page.route('**/api/designs', route => route.abort());
   await page.getByRole('button', { name: 'Save', exact: true }).click();
